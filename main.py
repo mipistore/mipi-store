@@ -599,7 +599,7 @@ async def auto_rekap_omset():
             if not ch: continue
             e=discord.Embed(title="📊 REKAP OMSET HARIAN",description=f"📅 {now.strftime('%d %B %Y')}\n\n💰 Bulan Ini: {format_rp(s['bulan_rp'])} ({s['bulan_tr']} transaksi)\n👑 All Time: {format_rp(s['all_rp'])} ({s['all_tr']} transaksi)",color=0xff69b4);await ch.send(embed=e)
     except: pass
-        class RatingView(discord.ui.View):
+class RatingView(discord.ui.View):
     def __init__(self,tn):
         super().__init__(timeout=None);self.ticket_number=tn
     async def send_thanks(self,i,stars):
