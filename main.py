@@ -1176,8 +1176,9 @@ async def lihat_harga(i:discord.Interaction,kategori:str="via_username"): await 
 async def pricelist_rekber(i:discord.Interaction): await safe_defer(i,ephemeral=True);await i.channel.send(embed=build_rekber_embed(),view=RekberView(guild_id=i.guild.id));await safe_followup(i,content="✅ Pricelist Rekber dikirim!",ephemeral=True)
 @bot.tree.command(name="help-mipi",description="Lihat semua command")
 async def help_mipi(i:discord.Interaction):
-    await safe_defer(i,ephemeral=True);txt="💗 **HELP - MIPI STORE V13**\n\n**PANEL (TINGGAL PENCET!):** `/panel-admin` `/panel-saldo` `/panel-emoji` `/ticket` `/pricelist`\n**SALDO:** `/saldo` `/top-sultan` `/top-bulanan` `/pending`\n**STOCK:** `/tutup-kategori` `/buka-kategori` `/cek-stock` `/notify`\n**V13:** `/pesanan-selesai` `/setticketlog` `/settesti` `/setvouch`\n**V8:** `/referral` `/daily` `/tuker-poin` `/buat-voucher` `/redeem-voucher` `/tebak-harga`\n**TOKO:** `/open` `/break` `/close`\n**ADMIN:** `/tambah-promo` `/lihat-promo` `/giveaway` `/reset-bulanan`";await safe_followup(i,content```python
-,ephemeral=True)
+    await safe_defer(i,ephemeral=True)
+    txt="💗 HELP - MIPI STORE V13\n\nPANEL: /panel-admin /panel-saldo /panel-emoji /ticket /pricelist\nSALDO: /saldo /top-sultan /top-bulanan\nV13: /pesanan-selesai /setticketlog /settesti /setvouch\nTOKO: /open /break /close"
+    await safe_followup(i,content=txt,ephemeral=True)
 # ================= V13 TAMBAHAN - PANEL EMOJI NITRO + SET NOMOR + PESANAN SELESAI =================
 class EditEmojiSemuaModal(discord.ui.Modal, title="Edit Emoji - Nitro! Bisa dari DC"):
     def __init__(self):
