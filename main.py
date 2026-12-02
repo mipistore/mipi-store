@@ -15,8 +15,34 @@ PLUS_URL="https://raw.githubusercontent.com/mipistore/mipi-store/main/5b214a07-3
 LIMITED_URL="https://raw.githubusercontent.com/mipistore/mipi-store/main/3c1a8b02-4d92-ee3a-8cfd-854906585b1d.jpeg"
 TOP_SULTAN_IMAGE="https://raw.githubusercontent.com/mipistore/mipi-store/main/4ee2813b-3c4b-c291-86d0-38b8fe36132d.jpeg"
 TOP_BULANAN_IMAGE="https://raw.githubusercontent.com/mipistore/mipi-store/main/97b3c2a7-b1e8-66b1-50e5-563dc75098ea.jpeg"
-ticket_data={};ticket_counter=0;user_ratings={};user_last_ticket={};STORE_STATUS="open";OPEN_CLOSE_CHANNEL_ID=1569135504262299689;OPEN_TICKET_CHANNEL_ID=1569711323653083279
+ticket_data={};ticket_counter=176;user_ratings={};user_last_ticket={};STORE_STATUS="open";OPEN_CLOSE_CHANNEL_ID=1569135504262299689;OPEN_TICKET_CHANNEL_ID=1569711323653083279
+# --- V13 ID BARU ---
+TICKET_FORUM_ID=1561769998740099224
+TICKET_CATEGORY_ID=1561769659051675781
+TICKET_LOG_CHANNEL_ID=1561770008290533396
+VOUCH_CHANNEL_ID=1577220207313682434
+REPUTATION_CHANNEL_ID=1577220129840955422
+PANEL_CHANNEL_ID=1577239048160804864
+RULES_CHANNEL_ID=1577133982515069009
+STATUS_CHANNEL_ID=1577218560084934740
+OPERATIONAL_CHANNEL_ID=1577218742008418365
+PRICELIST_CHANNEL_ID=1577219314598019083
+TOPSULTAN_CHANNEL_ID=1577219956251164722
 REFERRAL_RATE=0.05;DAILY_POIN=10;LEVELS=[("🌱 Newbie",0),("💎 Regular",100000),("⭐ VIP",500000),("👑 Sultan",1000000),("🔥 LEGEND",5000000)]
+# --- V13 EMOJI CONFIG - BISA DIATUR DARI DC ---
+EMOJI_CFG_FILE="emoji_config.json"
+def load_emoji_cfg():
+    try:
+        with open(EMOJI_CFG_FILE,"r") as f: return json.load(f)
+    except: return {"ticket_title":"🎫","log_title":"🎫","vouch_title":"📍","testi_title":"⭐","pricelist_title":"💰","sultan_title":"👑","rules_title":"📜","status_open":"🟢","status_close":"🔴","banner":WELCOME_URL,"warna":"FF70A6"}
+def save_emoji_cfg(d):
+    with open(EMOJI_CFG_FILE,"w") as f: json.dump(d,f,indent=2)
+def load_nomor(nama,default):
+    try:
+        with open(f"{nama}.json","r") as f: return json.load(f)
+    except: return {"last_no":default}
+def save_nomor(nama,d):
+    with open(f"{nama}.json","w") as f: json.dump(d,f,indent=2)
 async def safe_defer(i,ephemeral=False):
     try:
         if not i.response.is_done(): await i.response.defer(ephemeral=ephemeral)
@@ -516,7 +542,7 @@ async def send_history_log(g,ch,data,admin):
     except: pass
 async def send_vouch(g,user,paket,stars,komentar,tn=0):
     try:
-        ch=get_vouch_channel(g)
+        ch=g.get_channel(VOUCH_CHANNEL_ID) or get_vouch_channel(g)
         if not ch: return
         jumlah,harga=hitung_harga(paket);e=discord.Embed(color=0x2b2d31);e.description=f"VOUCH RECEIVED\n\nTicket ID\n{tn}\nNominal\n{harga}\nBuyer\n<@{user.id}>\nRating\n{'⭐'*stars}\nKomentar\n{komentar} 💗";e.set_thumbnail(url=user.display_avatar.url);await ch.send(embed=e)
     except: pass
@@ -529,6 +555,15 @@ async def do_auto_close(g,ch,data,reason="auto-closed",admin=None):
         num=data["number"];uid=data["user_id"];paket=data.get("paket","ORDER ROBUX");user_last_ticket[uid]={"number":num,"paket":paket,"ticket_name":ch.name if ch else "","seller_id":g.owner_id}
         try: await send_history_log(g,ch,data,admin)
         except: pass
+        # --- V13: TICKET LOG #MIPI-177 KE #ticket-logs ---
+        try:
+            log_ch=g.get_channel(TICKET_LOG_CHANNEL_ID)
+            if log_ch:
+                created=datetime.fromtimestamp(data.get("created_at",time.time()));closed=datetime.now();delta=closed-created;tm=int(delta.total_seconds()//60);jam=tm//60;menit=tm%60;durasi=f"{jam} Jam {menit} Menit" if jam>0 else f"{menit} Menit"
+                jumlah_log,harga_log=hitung_harga(data.get("paket","500 Robux"),data.get("kategori","via_username"),robux_jumlah=data.get("robux_jumlah"),harga_akhir=data.get("harga_akhir"))
+                cfg_e=load_emoji_cfg()
+                e_log=discord.Embed(color=0x2b2d31);e_log.description=f"{cfg_e.get('log_title','🎫')} Ticket Log • #MIPI-{num}\n\nTicket\n{ch.name if ch else 'ticket'}\nMember\n<@{uid}>\nNickname\n{data.get('nickname','-')}\nUsername\n{data.get('roblox_username','-')}\nJumlah\n{jumlah_log}\nTotal\n{harga_log}\nAdmin\n{admin.mention if admin else 'Auto-Close'}\n\nWaktu Dibuat\n{created.strftime('%B %d, %Y at %I:%M %p')}\nWaktu Ditutup\n{closed.strftime('%B %d, %Y at %I:%M %p')}\nDurasi Layanan\n`{durasi}`";e_log.set_image(url=THANKYOU_URL);await log_ch.send(embed=e_log)
+        except Exception as e: print(f"log v13 err {e}")
         try:
             u=await bot.fetch_user(uid);e=discord.Embed(title="Rate Your Experience",description=f"Hi {u.name}! Ticket #{num} sudah selesai.\nRate ya!",color=0x2b2d31);await u.send(embed=e,view=RatingView(num))
         except: pass
@@ -564,7 +599,7 @@ async def auto_rekap_omset():
             if not ch: continue
             e=discord.Embed(title="📊 REKAP OMSET HARIAN",description=f"📅 {now.strftime('%d %B %Y')}\n\n💰 Bulan Ini: {format_rp(s['bulan_rp'])} ({s['bulan_tr']} transaksi)\n👑 All Time: {format_rp(s['all_rp'])} ({s['all_tr']} transaksi)",color=0xff69b4);await ch.send(embed=e)
     except: pass
-class RatingView(discord.ui.View):
+        class RatingView(discord.ui.View):
     def __init__(self,tn):
         super().__init__(timeout=None);self.ticket_number=tn
     async def send_thanks(self,i,stars):
@@ -590,7 +625,7 @@ class CommentModal(discord.ui.Modal,title="Komentar / Testimoni"):
     async def on_submit(self,i:discord.Interaction):
         stars=user_ratings.get(i.user.id,5);last=user_last_ticket.get(i.user.id,{});paket=last.get("paket","500 Robux")
         for g in bot.guilds:
-            if get_vouch_channel(g): await send_vouch(g,i.user,paket,stars,self.komentar.value,ticket_number=self.ticket_number);break
+            if get_vouch_channel(g) or g.get_channel(VOUCH_CHANNEL_ID): await send_vouch(g,i.user,paket,stars,self.komentar.value,ticket_number=self.ticket_number);break
         await i.response.send_message("Terima kasih! 💗 Vouch kamu sudah muncul!",ephemeral=True)
 class StatusView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
@@ -624,7 +659,7 @@ class SaldoView(discord.ui.View):
     async def cek_saldo(self,i:discord.Interaction,b:discord.ui.Button):
         tr,tro,tt=get_total_belanja(i.user.id);lvl=get_level(tr);nxt,sisa=get_next_level(tr);poin=get_poin(i.user.id);e=discord.Embed(color=0xff1493);e.description=f"INFORMASI SALDO\n\nHalo {i.user.mention}\n\n🏆 Level: {lvl}\n➡️ Next: {nxt} (kurang {format_rp(sisa)})\n\nTotal Belanja: {format_rp(tr)}\nTotal Robux: {tro} R$\nTotal Transaksi: {tt}x\n🎁 Poin: {poin} poin";await i.response.send_message(embed=e,ephemeral=True)
 def build_ticket_panel_baru_embed():
-    e=discord.Embed(title="🎫 Mipi Store - Ticket Order",description="💎 **Robux Via Username**\n🔑 **Robux Vlog**\n💠 **Beli Limited Item**\n💰 **Jual Limited Item**\n🎁 **Beli Item Offsale**\n⭐ **Beli Roblox Plus**\n🛡️ **Rekber/MM**\n🐱 **Other/Nanya**\n👥 **Via Komunitas**\n💃 **Beli Akun**\n\n✨ **V8:** 3x Add Saldo! Sultan 👑 / Bulanan 🌸 / Dua-duanya!\nMipi Store 💗",color=0x2B2D31);e.set_image(url=WELCOME_URL);e.set_footer(text="Mipi Store - Pilih tombol di bawah!");return e
+    e=discord.Embed(title="🎫 Mipi Store - Ticket Order",description="💎 **Robux Via Username**\n🔑 **Robux Vlog**\n💠 **Beli Limited Item**\n💰 **Jual Limited Item**\n🎁 **Beli Item Offsale**\n⭐ **Beli Roblox Plus**\n🛡️ **Rekber/MM**\n🐱 **Other/Nanya**\n👥 **Via Komunitas**\n💃 **Beli Akun**\n\n✨ **V13:** Ticket Log #MIPI-177! Vouch Auto! Panel Emoji Nitro!\nMipi Store 💗",color=0x2B2D31);e.set_image(url=WELCOME_URL);e.set_footer(text="Mipi Store - Pilih tombol di bawah!");return e
 class OrderModalBaru(discord.ui.Modal):
     def __init__(self,jenis:str):
         self.jenis=jenis;super().__init__(title=f"Order - {jenis} | MIPI STORE")
@@ -809,7 +844,6 @@ class PricelistPublicView(discord.ui.View):
         except Exception as e: print(f"select err {e}")
 def build_pricelist_public_embed():
     e=discord.Embed(title="💎 DAFTAR HARGA ROBUX • MIPI STORE",description="💗 **Pilih kategori di dropdown bawah:**\n\n💎 Via Username\n🔑 Via Login\n👥 Via Komunitas\n⭐ Roblox Plus\n💠 Limited Item\n🛡️ Rekber\n\n💗 **Mipi Store**",color=0xff69b4);e.set_image(url=WELCOME_URL);e.set_footer(text="MIPI STORE • Pilih kategori di bawah!");return e
-# ===== PANEL SALDO - FIXED =====
 panel_saldo_state={}
 class TargetUserSelect(discord.ui.UserSelect):
     def __init__(self, parent_view):
@@ -967,8 +1001,8 @@ async def on_message(m):
     except: pass
 @bot.event
 async def on_ready():
-    print(f"Login {bot.user} - MIPI STORE V8 FIX!")
-    bot.add_view(OrderView());bot.add_view(TicketTypeView());bot.add_view(CloseView());bot.add_view(StatusView());bot.add_view(RatingView(0));bot.add_view(SaldoView());bot.add_view(GiveawayView("dummy"));bot.add_view(EditPricelistView());bot.add_view(PanelProdukView());bot.add_view(PricelistPublicView());bot.add_view(PanelUtamaAdminView())
+    print(f"Login {bot.user} - MIPI STORE V13 FINAL!")
+    bot.add_view(OrderView());bot.add_view(TicketTypeView());bot.add_view(CloseView());bot.add_view(StatusView());bot.add_view(RatingView(0));bot.add_view(SaldoView());bot.add_view(GiveawayView("dummy"));bot.add_view(EditPricelistView());bot.add_view(PanelProdukView());bot.add_view(PricelistPublicView());bot.add_view(PanelUtamaAdminView());bot.add_view(PanelEmojiV13View())
     for oid in load_pending().keys():
         try: bot.add_view(KonfirmasiSaldoView(oid))
         except: pass
@@ -1142,5 +1176,113 @@ async def lihat_harga(i:discord.Interaction,kategori:str="via_username"): await 
 async def pricelist_rekber(i:discord.Interaction): await safe_defer(i,ephemeral=True);await i.channel.send(embed=build_rekber_embed(),view=RekberView(guild_id=i.guild.id));await safe_followup(i,content="✅ Pricelist Rekber dikirim!",ephemeral=True)
 @bot.tree.command(name="help-mipi",description="Lihat semua command")
 async def help_mipi(i:discord.Interaction):
-    await safe_defer(i,ephemeral=True);txt="💗 **HELP - MIPI STORE V8**\n\n**PANEL (TINGGAL PENCET!):** `/panel-admin` `/panel-saldo` `/ticket` `/pricelist`\n**SALDO:** `/saldo` `/top-sultan` `/top-bulanan` `/pending`\n**STOCK:** `/tutup-kategori` `/buka-kategori` `/cek-stock` `/notify`\n**V8:** `/referral` `/daily` `/tuker-poin` `/buat-voucher` `/redeem-voucher` `/tebak-harga`\n**TOKO:** `/open` `/break` `/close`\n**ADMIN:** `/tambah-promo` `/lihat-promo` `/giveaway` `/reset-bulanan`";await safe_followup(i,content=txt,ephemeral=True)
+    await safe_defer(i,ephemeral=True);txt="💗 **HELP - MIPI STORE V13**\n\n**PANEL (TINGGAL PENCET!):** `/panel-admin` `/panel-saldo` `/panel-emoji` `/ticket` `/pricelist`\n**SALDO:** `/saldo` `/top-sultan` `/top-bulanan` `/pending`\n**STOCK:** `/tutup-kategori` `/buka-kategori` `/cek-stock` `/notify`\n**V13:** `/pesanan-selesai` `/setticketlog` `/settesti` `/setvouch`\n**V8:** `/referral` `/daily` `/tuker-poin` `/buat-voucher` `/redeem-voucher` `/tebak-harga`\n**TOKO:** `/open` `/break` `/close`\n**ADMIN:** `/tambah-promo` `/lihat-promo` `/giveaway` `/reset-bulanan`";await safe_followup(i,content```python
+,ephemeral=True)
+# ================= V13 TAMBAHAN - PANEL EMOJI NITRO + SET NOMOR + PESANAN SELESAI =================
+class EditEmojiSemuaModal(discord.ui.Modal, title="Edit Emoji - Nitro! Bisa dari DC"):
+    def __init__(self):
+        super().__init__()
+        cfg = load_emoji_cfg()
+        self.e1 = discord.ui.TextInput(label="Emoji Judul Tiket (Nitro)", default=cfg.get("ticket_title","🎫"), required=False)
+        self.e2 = discord.ui.TextInput(label="Emoji Ticket Log", default=cfg.get("log_title","🎫"), required=False)
+        self.e3 = discord.ui.TextInput(label="Emoji Vouch", default=cfg.get("vouch_title","📍"), required=False)
+        self.e4 = discord.ui.TextInput(label="Emoji Reputation", default=cfg.get("testi_title","⭐"), required=False)
+        self.e5 = discord.ui.TextInput(label="Emoji Sultan / Pricelist", default=cfg.get("sultan_title","👑"), required=False)
+        self.add_item(self.e1); self.add_item(self.e2); self.add_item(self.e3); self.add_item(self.e4); self.add_item(self.e5)
+    async def on_submit(self, i: discord.Interaction):
+        cfg = load_emoji_cfg()
+        if self.e1.value: cfg["ticket_title"] = self.e1.value
+        if self.e2.value: cfg["log_title"] = self.e2.value
+        if self.e3.value: cfg["vouch_title"] = self.e3.value
+        if self.e4.value: cfg["testi_title"] = self.e4.value
+        if self.e5.value: cfg["sultan_title"] = self.e5.value
+        save_emoji_cfg(cfg)
+        await i.response.send_message(f"Emoji udah keganti jadi nitro! {cfg['ticket_title']} {cfg['vouch_title']} {cfg['testi_title']} 💜\nCara pake nitro: copy `<:nama:123456>` paste ke sini!", ephemeral=True)
+
+class EditBannerWarnaModal(discord.ui.Modal, title="Edit Banner & Warna"):
+    def __init__(self):
+        super().__init__()
+        cfg = load_emoji_cfg()
+        self.b = discord.ui.TextInput(label="Link Banner Baru", default=cfg.get("banner", WELCOME_URL), required=False)
+        self.w = discord.ui.TextInput(label="Warna Baru (Tanpa #)", default=cfg.get("warna","FF70A6"), required=False)
+        self.add_item(self.b); self.add_item(self.w)
+    async def on_submit(self, i: discord.Interaction):
+        cfg = load_emoji_cfg()
+        if self.b.value: cfg["banner"] = self.b.value
+        if self.w.value: cfg["warna"] = self.w.value
+        save_emoji_cfg(cfg)
+        await i.response.send_message(f"Banner & Warna udah keganti! #{cfg['warna']} 💜", ephemeral=True)
+
+class PanelEmojiV13View(discord.ui.View):
+    def __init__(self): super().__init__(timeout=None)
+    @discord.ui.button(label="Edit Emoji (Nitro)", style=discord.ButtonStyle.primary, emoji="🎨", custom_id="v13_edit_emoji")
+    async def e1(self, i: discord.Interaction, b: discord.ui.Button):
+        await i.response.send_modal(EditEmojiSemuaModal())
+    @discord.ui.button(label="Edit Banner & Warna", style=discord.ButtonStyle.primary, emoji="📷", custom_id="v13_edit_banner")
+    async def e2(self, i: discord.Interaction, b: discord.ui.Button):
+        await i.response.send_modal(EditBannerWarnaModal())
+    @discord.ui.button(label="Buka Toko", style=discord.ButtonStyle.success, emoji="🟢", custom_id="v13_open")
+    async def e3(self, i: discord.Interaction, b: discord.ui.Button):
+        global STORE_STATUS; STORE_STATUS = "open"
+        await i.response.send_message("Toko DIBUKA! 🟢", ephemeral=True)
+    @discord.ui.button(label="Tutup Toko", style=discord.ButtonStyle.danger, emoji="🔴", custom_id="v13_close")
+    async def e4(self, i: discord.Interaction, b: discord.ui.Button):
+        global STORE_STATUS; STORE_STATUS = "closed"
+        await i.response.send_message("Toko DITUTUP! 🔴", ephemeral=True)
+
+@bot.tree.command(name="panel-emoji", description="Panel Edit Emoji Nitro + Banner + Warna - Bisa dari DC!")
+async def panel_emoji_cmd(i: discord.Interaction):
+    await safe_defer(i, ephemeral=True)
+    if not is_admin_or_owner(i.user, i.guild):
+        await safe_followup(i, content="❌ Hanya Admin!", ephemeral=True); return
+    cfg = load_emoji_cfg()
+    e = discord.Embed(title="🎛️ PANEL EMOJI + BANNER - MIPI STORE", description=f"Semua emoji bisa diatur dari sini, gak usah buka code!\n\n🎫 Tiket: {cfg['ticket_title']}\n🎫 Log: {cfg['log_title']}\n📍 Vouch: {cfg['vouch_title']}\n⭐ Reputation: {cfg['testi_title']}\n👑 Sultan: {cfg['sultan_title']}\n\n**Cara pake emoji nitro:**\nDi server lu ketik `\\:nama_emoji:` -> Copy `<:nama:123456>` -> Paste ke form!", color=0xff69b4)
+    e.set_image(url=cfg.get("banner", WELCOME_URL))
+    await i.channel.send(embed=e, view=PanelEmojiV13View())
+    await safe_followup(i, content="✅ Panel Emoji dikirim!", ephemeral=True)
+
+@bot.tree.command(name="setticketlog", description="Set nomor tiket berikutnya (Admin)")
+async def setticketlog_cmd(i: discord.Interaction, no: int):
+    await safe_defer(i, ephemeral=True)
+    if not is_admin_or_owner(i.user, i.guild):
+        await safe_followup(i, content="Hanya Admin!", ephemeral=True); return
+    global ticket_counter; ticket_counter = int(no)
+    await safe_followup(i, content=f"✅ No Tiket di-set ke {no}! Berikutnya #MIPI-{no+1} 💜", ephemeral=True)
+
+@bot.tree.command(name="settesti", description="Set nomor Reputation berikutnya (Admin)")
+async def settesti_cmd(i: discord.Interaction, no: int):
+    await safe_defer(i, ephemeral=True)
+    if not is_admin_or_owner(i.user, i.guild):
+        await safe_followup(i, content="Hanya Admin!", ephemeral=True); return
+    save_nomor("testi", {"last_no": int(no)})
+    await safe_followup(i, content=f"✅ Reputation di-set ke {no}! Berikutnya #{no+1} 💜", ephemeral=True)
+
+@bot.tree.command(name="setvouch", description="Set nomor Vouch berikutnya (Admin)")
+async def setvouch_cmd(i: discord.Interaction, no: int):
+    await safe_defer(i, ephemeral=True)
+    if not is_admin_or_owner(i.user, i.guild):
+        await safe_followup(i, content="Hanya Admin!", ephemeral=True); return
+    save_nomor("vouch", {"last_no": int(no)})
+    await safe_followup(i, content=f"✅ Vouch di-set ke {no}! Berikutnya #{no+1} 💜", ephemeral=True)
+
+@bot.tree.command(name="pesanan-selesai", description="Post Pesanan Selesai ke #reputation + DM Rating ke buyer!")
+async def pesanan_selesai_cmd(i: discord.Interaction, pembeli: discord.User, produk: str, nominal: str):
+    await safe_defer(i, ephemeral=True)
+    if not is_admin_or_owner(i.user, i.guild):
+        await safe_followup(i, content="Hanya Admin!", ephemeral=True); return
+    t = load_nomor("testi", 94); t["last_no"] += 1; save_nomor("testi", t); no = t["last_no"]
+    cfg = load_emoji_cfg()
+    e = discord.Embed(title=f"{cfg.get('testi_title','⭐')} PESANAN SELESAI • #{no} - MIPI STORE OFFICIALS",
+        description=f"🎫 **No Tiket:** #{no}\n👤 **Pembeli:** {pembeli.mention}\n📦 **Produk:** {produk}\n💰 **Nominal:** {nominal}\n\nTerima kasih sudah order di MIPI STORE! 💜", color=0xff69b4)
+    e.set_image(url=cfg.get("banner", WELCOME_URL))
+    ch = i.guild.get_channel(REPUTATION_CHANNEL_ID)
+    if ch: await ch.send(embed=e)
+    try:
+        dm = discord.Embed(title="⭐ KASIH RATING DONG! - MIPI STORE", description=f"Hai! Pesanan lu **{produk}** udah selesai! 💜\n\nKasih rating + komentar dong biar toko kita makin rame!", color=0xff69b4)
+        dm.set_image(url=cfg.get("banner", WELCOME_URL))
+        await pembeli.send(embed=dm, view=RatingView(no))
+        user_last_ticket[pembeli.id] = {"number": no, "paket": f"{produk} - {nominal}", "ticket_name": f"ticket-{no}", "seller_id": i.guild.owner_id}
+    except: pass
+    await safe_followup(i, content=f"✅ Pesanan Selesai **#{no}** udah ke-post ke #reputation + DM Rating ke {pembeli.mention}! 💜", ephemeral=True)
+
 bot.run(os.getenv("DISCORD_TOKEN"))
