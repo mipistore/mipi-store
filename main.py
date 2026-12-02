@@ -30,10 +30,15 @@ PRICELIST_DEFAULT = {
     "offsale": {"title": "ITEM OFFSALE", "emoji": "🛒", "items": "• Cek harga via Ticket!\n• Rate menyesuaikan harga item"},
     "limited": {"title": "ITEM LIMITED", "emoji": "👑", "items": "• Cek harga via Ticket!\n• Rate menyesuaikan RAP"},
 }
+def load_pl():
+    try:
+        return json.load(open(PL_FILE))
+    except:
+        json.dump(PRICELIST_DEFAULT, open(PL_FILE,"w"), indent=2)
+        return PRICELIST_DEFAULT
+def save_pl(d): json.dump(d, open(PL_FILE,"w"), indent=2)
 if not os.path.exists(PL_FILE):
     json.dump(PRICELIST_DEFAULT, open(PL_FILE,"w"))
-def load_pl(): return json.load(open(PL_FILE))
-def save_pl(d): json.dump(d, open(PL_FILE,"w"), indent=2)
 
 ticket_data = {}
 ticket_counter = [0]
@@ -96,11 +101,19 @@ async def ticket_cmd(i: discord.Interaction):
 
 class PricelistSelect(discord.ui.Select):
     def __init__(self):
-        d = load_pl()
-        options = [discord.SelectOption(label=v["title"], value=k, description=v["title"]) for k,v in d.items()]
+        try:
+            d = load_pl()
+        except:
+            d = PRICELIST_DEFAULT
+        options = []
+        for k, v in d.items():
+            options.append(discord.SelectOption(label=v["title"][:100], value=k, description=v["title"][:100]))
         super().__init__(placeholder="Pilih Kategori Produk", options=options, custom_id="pl_select_new")
     async def callback(self, i: discord.Interaction):
-        d = load_pl()[self.values[0]]
+        try:
+            d = load_pl()[self.values[0]]
+        except:
+            d = PRICELIST_DEFAULT[self.values[0]]
         e = discord.Embed(title=f"{d.get('emoji','')} {d['title']} • MIPI STORE", description=f"{d['items']}\n\n💗 Order via Ticket ya!", color=0x2b2d31)
         e.set_footer(text="MIPI STORE • Fast & Aman")
         await i.response.send_message(embed=e, ephemeral=True)
@@ -112,7 +125,11 @@ class PricelistView(discord.ui.View):
 
 @bot.tree.command(name="pricelist", description="Lihat Pricelist MIPI STORE")
 async def pricelist_cmd(i: discord.Interaction):
-    d = load_pl()
+    try:
+        d = load_pl()
+    except:
+        d = PRICELIST_DEFAULT
+        save_pl(d)
     list_txt = "\n".join([f"• {v.get('emoji','')} {v['title']}" for v in d.values()])
     e = discord.Embed(title="🏷️ DAFTAR HARGA\nROBUX • MIPI STORE", description=f"🎫 Silakan pilih kategori produk pada menu dropdown di bawah:\n{list_txt}\n\n• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.\n• Rincian harga akan muncul secara privat (mode dismiss message).", color=0x2b2d31)
     await i.response.send_message(embed=e, view=PricelistView())
