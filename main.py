@@ -1,9 +1,25 @@
-# ============================================================
-# MIPI STORE V14 - TICKET + PRICELIST GABUNGAN - MODEL 1ST MARKET
-# ============================================================
-import json, os
-PL_FILE = "pricelist.json"
+import discord
+from discord.ext import commands
+from discord import app_commands
+import asyncio
+import json
+import os
+from datetime import datetime
+import random
 
+TOKEN = os.getenv("DISCORD_TOKEN")
+
+intents = discord.Intents.default()
+intents.message_content = True
+intents.members = True
+intents.guilds = True
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+ADMIN_IDS = [123456789012345678]
+def is_admin(i: discord.Interaction):
+    return i.user.id in ADMIN_IDS or i.user.guild_permissions.administrator
+
+PL_FILE = "pricelist.json"
 PRICELIST_DEFAULT = {
     "send": {"title": "ROBUX SEND", "emoji": "💸", "items": "• 100 Robux - Rp 15.000\n• 500 Robux - Rp 70.000\n• 1000 Robux - Rp 135.000"},
     "vilog": {"title": "ROBUX VILOG", "emoji": "🎥", "items": "• 100 Robux - Rp 13.000\n• 500 Robux - Rp 62.000\n• 1000 Robux - Rp 120.000"},
@@ -19,14 +35,11 @@ if not os.path.exists(PL_FILE):
 def load_pl(): return json.load(open(PL_FILE))
 def save_pl(d): json.dump(d, open(PL_FILE,"w"), indent=2)
 
-# ============================================================
-# 1. TICKET - MODEL 1ST MARKET
-# ============================================================
 ticket_data = {}
+ticket_counter = [0]
 def get_next_ticket_number():
-    if not hasattr(get_next_ticket_number, "num"): get_next_ticket_number.num = 1
-    else: get_next_ticket_number.num += 1
-    return get_next_ticket_number.num
+    ticket_counter[0] += 1
+    return ticket_counter[0]
 
 class TicketFormModal(discord.ui.Modal, title="Formulir Pemesanan Tiket"):
     jenis = discord.ui.TextInput(label="Jenis Produk", placeholder="Contoh: Nitro Boost / Robux Send", required=True, max_length=100)
@@ -52,13 +65,14 @@ class TicketControlView(discord.ui.View):
             jam = int(dur.total_seconds() // 3600); menit = int((dur.total_seconds() % 3600)//60)
             log_ch = discord.utils.get(i.guild.channels, name="ticket-log")
             if log_ch:
-                e = discord.Embed(title=f"🎫 LOG TIKET • #MIPI-{data['num']}", color=0x2b2d31)
+                e = discord.Embed(title=f"🎫 LOG TIKET • MIPI STORE", color=0x2b2d31)
                 e.add_field(name="🔹 Informasi Tiket", value=f"Pelanggan: <@{data['user']}>\nDitutup Oleh: {i.user.mention}\nWaktu Dibuat: {data['created'].strftime('%d/%m/%Y %H:%M')}\nWaktu Ditutup: {datetime.now().strftime('%d/%m/%Y %H:%M')}\nDurasi Layanan: {jam} Jam {menit} Menit", inline=False)
                 e.add_field(name="➕ Detail Pesanan", value=f"Produk: {data['jenis']}\nJumlah: {data['jumlah']}\nCatatan: {data['catatan'] or '-'}\nTotal Transaksi: Rp {data.get('total',0):,}".replace(",", "."), inline=False)
                 await log_ch.send(embed=e)
         await i.channel.send("🔒 Tiket ditutup, menghapus channel dalam 5 detik...")
         await asyncio.sleep(5)
-        await i.channel.delete()
+        try: await i.channel.delete()
+        except: pass
 
 async def create_ticket_new(i, jenis, jumlah, catatan):
     await i.response.defer(ephemeral=True)
@@ -70,7 +84,7 @@ async def create_ticket_new(i, jenis, jumlah, catatan):
     await ch.set_permissions(g.default_role, view_channel=False)
     await ch.set_permissions(i.user, view_channel=True, send_messages=True, read_message_history=True)
     ticket_data[ch.id] = {"num": num, "user": i.user.id, "jenis": jenis, "jumlah": jumlah, "catatan": catatan, "created": datetime.now(), "total": 0}
-    e = discord.Embed(title=f"🎫 TIKET #{num} • MIPI STORE", description=f"👋 Halo {i.user.mention}!\n\n**Jenis Produk:** {jenis}\n**Jumlah:** {jumlah}\n**Catatan:** {catatan if catatan else '-'}\n\nAdmin akan segera melayani kamu! 💗", color=0x2b2d31)
+    e = discord.Embed(title=f"🎫 TIKET • MIPI STORE", description=f"👋 Halo {i.user.mention}!\n\n**Jenis Produk:** {jenis}\n**Jumlah:** {jumlah}\n**Catatan:** {catatan if catatan else '-'}\n\nAdmin akan segera melayani kamu! 💗", color=0x2b2d31)
     await ch.send(content=f"{i.user.mention}", embed=e, view=TicketControlView())
     await i.followup.send(f"✅ Tiket kamu dibuat! {ch.mention}", ephemeral=True)
 
@@ -80,9 +94,6 @@ async def ticket_cmd(i: discord.Interaction):
     e = discord.Embed(title="🎫 PUSAT TIKET • MIPI STORE", description="Tiket ini digunakan khusus untuk melakukan pemesanan produk dan bantuan layanan transaksi resmi **MIPI STORE**.\n\n💎 Klik tombol **Buka Tiket** di bawah untuk memulai pesanan Anda.\n\n📝 Isi formulir: Jenis Produk, Jumlah, Catatan.\n⏰ Admin akan membalas secepatnya!", color=0x2b2d31)
     await i.response.send_message(embed=e, view=TicketView())
 
-# ============================================================
-# 2. PRICELIST - DROPDOWN SIMPLE POLOS
-# ============================================================
 class PricelistSelect(discord.ui.Select):
     def __init__(self):
         d = load_pl()
@@ -106,9 +117,6 @@ async def pricelist_cmd(i: discord.Interaction):
     e = discord.Embed(title="🏷️ DAFTAR HARGA\nROBUX • MIPI STORE", description=f"🎫 Silakan pilih kategori produk pada menu dropdown di bawah:\n{list_txt}\n\n• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.\n• Rincian harga akan muncul secara privat (mode dismiss message).", color=0x2b2d31)
     await i.response.send_message(embed=e, view=PricelistView())
 
-# ============================================================
-# 3. PANEL PRICELIST - TINGGAL KLIK
-# ============================================================
 class EditHargaModal(discord.ui.Modal, title="✏️ Edit Harga"):
     kategori = discord.ui.TextInput(label="Kategori", placeholder="send / vilog / payout / nitro / dll", required=True)
     nama = discord.ui.TextInput(label="Nama Item", placeholder="Contoh: 100 Robux", required=True)
@@ -167,3 +175,14 @@ async def panel_pl_cmd(i: discord.Interaction):
     if not is_admin(i): return await i.response.send_message("❌ Admin only!", ephemeral=True)
     e = discord.Embed(title="⚙️ PANEL PRICELIST • MIPI STORE", description="Halo Raf! Mau ngapain?\n\n✏️ **Edit Harga** - Ganti harga barang\n➕ **Tambah Jualan** - Tambah barang baru\n😍 **Ganti Emoji** - Ganti emoji pake emoji nitro lu\n📁 **Tambah Kategori** - Bikin kategori baru\n\n**Cara ambil Emoji Nitro:**\nKetik `\\:nama_emoji:` di Discord\nNanti muncul `<:nama:123...>` - copy paste ke formulir!\n\nTinggal klik tombol di bawah ya! 👇", color=0xff69b4)
     await i.response.send_message(embed=e, view=PanelPricelistView(), ephemeral=True)
+
+@bot.event
+async def on_ready():
+    print(f"✅ Bot online sebagai {bot.user}")
+    try:
+        synced = await bot.tree.sync()
+        print(f"✅ Sync {len(synced)} commands!")
+    except Exception as e:
+        print(f"Sync error: {e}")
+
+bot.run(TOKEN)
