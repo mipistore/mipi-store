@@ -15,20 +15,23 @@ intents.guilds = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 # ===== SETTING MIPI STORE - SEMUA UDAH DI KUNCI! =====
-ADMIN_IDS = [123456789012345678]
-LOG_CHANNEL_ID = 1577221997166067754
-VOUCH_CHANNEL_ID = 1561769924085686384
-REPUTATION_CHANNEL_ID = 1577220129840955422
+ADMIN_IDS = [123456789012345678]  # GANTI SAMA ID DISCORD LU!
+LOG_CHANNEL_ID = 1577221997166067754  # Ticket Log
+VOUCH_CHANNEL_ID = 1561769924085686384  # Vouch
+REPUTATION_CHANNEL_ID = 1577220129840955422  # Reputation
 VOUCH_BANNER_URL = ""
 TICKET_BANNER_URL = ""
 REPUTATION_BANNER_URL = ""
 
 def is_admin(i: discord.Interaction):
     return i.user.id in ADMIN_IDS or i.user.guild_permissions.administrator
+def is_admin_ctx(ctx):
+    return ctx.author.id in ADMIN_IDS or ctx.author.guild_permissions.administrator
 
 PINK = 0xFF70A6
 BLUE_BAR = 0x5865F2
 GOLD = 0xFFD700
+DARK = 0x2B2D31
 
 PL_FILE = "pricelist.json"
 TICKET_FILE = "ticket_counter.json"
@@ -36,7 +39,6 @@ VOUCH_FILE = "vouch_counter.json"
 REPUTATION_FILE = "reputation_counter.json"
 EMOJI_FILE = "emoji_config.json"
 
-# ===== EMOJI CONFIG - SEMUA BISA DI GANTI JADI NITRO! =====
 EMOJI_DEFAULT = {
     "ticket": "🎫",
     "ticket_open": "🎫",
@@ -63,7 +65,6 @@ EMOJI_DEFAULT = {
 def load_emoji():
     try:
         d = json.load(open(EMOJI_FILE))
-        # Gabungin sama default biar kalo ada yang baru tetep ada
         for k, v in EMOJI_DEFAULT.items():
             if k not in d: d[k] = v
         return d
@@ -147,6 +148,20 @@ def make_reputation_embed(rep_num, buyer_mention, produk, nominal, tanggal_str):
     e.set_footer(text="MIPI STORE")
     return e
 
+def make_ticket_panel_embed():
+    return discord.Embed(
+        title=f"{E('ticket')} PUSAT TIKET • MIPI\nSTORE",
+        description=(
+            "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
+            "Tiket ini digunakan khusus untuk melakukan pemesanan produk dan bantuan layanan\n"
+            "transaksi resmi **MIPI STORE**.\n\n"
+            "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
+            "🔹 *Klik tombol **Buka Tiket** di bawah untuk memulai pesanan Anda.*"
+        ),
+        color=DARK
+    )
+
+# ===== VOUCH =====
 class VouchUlasanModal(discord.ui.Modal, title="⭐ Masukkan Ulasan"):
     def __init__(self, rating: int, produk_full: str, seller_name: str, ticket_id_str: str):
         super().__init__()
@@ -199,6 +214,7 @@ async def vouch_cmd(i: discord.Interaction, user: discord.Member, produk: str, r
     else:
         await i.response.send_message(embed=e)
 
+# ===== TICKET =====
 class TicketFormModal(discord.ui.Modal, title="Formulir Pemesanan Tiket"):
     jenis = discord.ui.TextInput(label="Jenis Produk", placeholder="Contoh: Netflix 1 Bulan / Nitro Boost", required=True, max_length=100)
     jumlah = discord.ui.TextInput(label="Jumlah Produk", placeholder="1", default="1", required=True, max_length=10)
@@ -208,7 +224,7 @@ class TicketFormModal(discord.ui.Modal, title="Formulir Pemesanan Tiket"):
 
 class TicketView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
-    @discord.ui.button(label="Buka Tiket", style=discord.ButtonStyle.primary, emoji="🎫", custom_id="ticket_open_new")
+    @discord.ui.button(label="Buka Tiket", style=discord.ButtonStyle.secondary, emoji="🎫", custom_id="ticket_open_new")
     async def open_ticket(self, i: discord.Interaction, b: discord.ui.Button):
         await i.response.send_modal(TicketFormModal())
 
@@ -346,11 +362,18 @@ async def create_ticket_new(i, jenis, jumlah, catatan):
     await ch.send(content=f"🔔 {i.user.mention} membuka tiket!", embed=e, view=TicketControlView())
     await i.followup.send(f"✅ Tiket kamu dibuat! {ch.mention}", ephemeral=True)
 
+# ===== PANEL TICKET - SLASH + PREFIX ! =====
 @bot.tree.command(name="ticket", description="Kirim Panel Ticket MIPI STORE")
 async def ticket_cmd(i: discord.Interaction):
     if not is_admin(i): return await i.response.send_message("❌ Admin only!", ephemeral=True)
-    e = discord.Embed(title=f"{E('ticket')} PUSAT TIKET • MIPI STORE", description="Tiket ini digunakan khusus untuk melakukan pemesanan produk dan bantuan layanan transaksi resmi **MIPI STORE**.\n\n💎 Klik tombol **Buka Tiket** di bawah untuk memulai pesanan Anda.", color=PINK)
-    await i.response.send_message(embed=e, view=TicketView())
+    await i.response.send_message(embed=make_ticket_panel_embed(), view=TicketView())
+
+@bot.command(name="ticket")
+async def ticket_prefix(ctx):
+    if not is_admin_ctx(ctx): return await ctx.send("❌ Admin only!", delete_after=5)
+    try: await ctx.message.delete()
+    except: pass
+    await ctx.send(embed=make_ticket_panel_embed(), view=TicketView())
 
 # ===== PRICELIST =====
 class PricelistSelect(discord.ui.Select):
@@ -367,12 +390,21 @@ class PricelistView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
         self.add_item(PricelistSelect())
-@bot.tree.command(name="pricelist", description="Lihat Pricelist MIPI STORE")
-async def pricelist_cmd(i: discord.Interaction):
+
+def make_pricelist_embed():
     d = load_pl()
     list_txt = "\n".join([f"• {v.get('emoji','')} {v['title']}" for v in d.values()])
-    e = discord.Embed(title=f"{E('pricelist')} DAFTAR HARGA\nROBUX • MIPI STORE", description=f"🎫 Silakan pilih kategori produk pada menu dropdown di bawah:\n{list_txt}\n\n• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.\n• Rincian harga akan muncul secara privat (mode dismiss message).", color=PINK)
-    await i.response.send_message(embed=e, view=PricelistView())
+    return discord.Embed(title=f"{E('pricelist')} DAFTAR HARGA\nROBUX • MIPI STORE", description=f"🎫 Silakan pilih kategori produk pada menu dropdown di bawah:\n{list_txt}\n\n• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.\n• Rincian harga akan muncul secara privat (mode dismiss message).", color=PINK)
+
+@bot.tree.command(name="pricelist", description="Lihat Pricelist MIPI STORE")
+async def pricelist_cmd(i: discord.Interaction):
+    await i.response.send_message(embed=make_pricelist_embed(), view=PricelistView())
+@bot.command(name="pricelist")
+async def pricelist_prefix(ctx):
+    if not is_admin_ctx(ctx): return await ctx.send("❌ Admin only!", delete_after=5)
+    try: await ctx.message.delete()
+    except: pass
+    await ctx.send(embed=make_pricelist_embed(), view=PricelistView())
 
 # ===== PANEL PRICELIST - GANTI HARGA =====
 class EditHargaModal(discord.ui.Modal, title="✏️ Edit Harga"):
@@ -413,11 +445,20 @@ class PanelPricelistView(discord.ui.View):
     async def e2(self, i, b): await i.response.send_modal(TambahJualanModal())
     @discord.ui.button(label="Tambah Kategori", style=discord.ButtonStyle.primary, emoji="📁", custom_id="pl_kategori_new")
     async def e4(self, i, b): await i.response.send_modal(TambahKategoriModal())
+
+def make_panel_pricelist_embed():
+    return discord.Embed(title="⚙️ PANEL PRICELIST • MIPI STORE", description="Halo Raf! Mau ngapain?\n\n✏️ **Edit Harga** - Ganti harga barang\n➕ **Tambah Jualan** - Tambah barang baru\n📁 **Tambah Kategori** - Bikin kategori baru + emoji nitro\n\nTinggal klik tombol di bawah ya! 👇", color=0xff69b4)
+
 @bot.tree.command(name="panel-pricelist", description="Panel Admin Pricelist - Ganti Harga!")
 async def panel_pl_cmd(i: discord.Interaction):
     if not is_admin(i): return await i.response.send_message("❌ Admin only!", ephemeral=True)
-    e = discord.Embed(title="⚙️ PANEL PRICELIST • MIPI STORE", description="Halo Raf! Mau ngapain?\n\n✏️ **Edit Harga** - Ganti harga barang\n➕ **Tambah Jualan** - Tambah barang baru\n📁 **Tambah Kategori** - Bikin kategori baru + emoji nitro\n\nTinggal klik tombol di bawah ya! 👇", color=0xff69b4)
-    await i.response.send_message(embed=e, view=PanelPricelistView(), ephemeral=True)
+    await i.response.send_message(embed=make_panel_pricelist_embed(), view=PanelPricelistView(), ephemeral=True)
+@bot.command(name="panel-pricelist")
+async def panel_pl_prefix(ctx):
+    if not is_admin_ctx(ctx): return await ctx.send("❌ Admin only!", delete_after=5)
+    try: await ctx.message.delete()
+    except: pass
+    await ctx.send(embed=make_panel_pricelist_embed(), view=PanelPricelistView())
 
 # ===== PANEL EMOJI - SEMUA BISA JADI NITRO! =====
 class GantiEmojiSistemModal(discord.ui.Modal, title="😍 Ganti Emoji Sistem"):
@@ -430,8 +471,7 @@ class GantiEmojiSistemModal(discord.ui.Modal, title="😍 Ganti Emoji Sistem"):
         d = load_emoji()
         d[self.key] = self.emoji_input.value.strip()
         save_emoji(d)
-        await i.response.send_message(f"✅ Emoji {self.key} berhasil diganti jadi {self.emoji_input.value}!\nCoba kirim ulang panel `/ticket` / `/pricelist` biar keliatan!", ephemeral=True)
-
+        await i.response.send_message(f"✅ Emoji {self.key} berhasil diganti jadi {self.emoji_input.value}!\nCoba kirim ulang panel `!ticket` / `!pricelist` biar keliatan!", ephemeral=True)
 class GantiEmojiKategoriModal(discord.ui.Modal, title="😍 Ganti Emoji Kategori Pricelist"):
     kategori = discord.ui.TextInput(label="Kategori", placeholder="send / vilog / payout / nitro / boost / dll", required=True)
     emoji = discord.ui.TextInput(label="Emoji Nitro Baru", placeholder="Paste <:mipi:123456789> disini", required=True)
@@ -441,7 +481,6 @@ class GantiEmojiKategoriModal(discord.ui.Modal, title="😍 Ganti Emoji Kategori
             d[k]["emoji"] = self.emoji.value; save_pl(d)
             await i.response.send_message(f"✅ Emoji kategori {k} diganti jadi {self.emoji.value}!", ephemeral=True)
         else: await i.response.send_message("❌ Kategori gak ketemu!", ephemeral=True)
-
 class PanelEmojiView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
     @discord.ui.button(label="Emoji Ticket", style=discord.ButtonStyle.primary, emoji="🎫", custom_id="emoji_ticket")
@@ -469,10 +508,8 @@ class PanelEmojiView(discord.ui.View):
         e = discord.Embed(title="👀 Semua Emoji Saat Ini • MIPI STORE", description=txt, color=PINK)
         await i.response.send_message(embed=e, ephemeral=True)
 
-@bot.tree.command(name="panel-emoji", description="Panel Ganti Semua Emoji Jadi Nitro!")
-async def panel_emoji_cmd(i: discord.Interaction):
-    if not is_admin(i): return await i.response.send_message("❌ Admin only!", ephemeral=True)
-    e = discord.Embed(
+def make_panel_emoji_embed():
+    return discord.Embed(
         title="😍 PANEL EMOJI • MIPI STORE",
         description=(
             "Halo Raf! Mau ganti emoji yang mana?\n\n"
@@ -493,9 +530,18 @@ async def panel_emoji_cmd(i: discord.Interaction):
         ),
         color=0xff69b4
     )
-    await i.response.send_message(embed=e, view=PanelEmojiView(), ephemeral=True)
 
-# ===== COMMAND CEPAT GANTI EMOJI JUGA BISA! =====
+@bot.tree.command(name="panel-emoji", description="Panel Ganti Semua Emoji Jadi Nitro!")
+async def panel_emoji_cmd(i: discord.Interaction):
+    if not is_admin(i): return await i.response.send_message("❌ Admin only!", ephemeral=True)
+    await i.response.send_message(embed=make_panel_emoji_embed(), view=PanelEmojiView(), ephemeral=True)
+@bot.command(name="panel-emoji")
+async def panel_emoji_prefix(ctx):
+    if not is_admin_ctx(ctx): return await ctx.send("❌ Admin only!", delete_after=5)
+    try: await ctx.message.delete()
+    except: pass
+    await ctx.send(embed=make_panel_emoji_embed(), view=PanelEmojiView())
+
 @bot.tree.command(name="ganti-emoji", description="Ganti Emoji Sistem Cepat")
 @app_commands.describe(bagian="ticket / pricelist / vouch / reputation / buyer / produk / nominal / bintang", emoji="Paste <:mipi:123456789> disini")
 async def ganti_emoji_cmd(i: discord.Interaction, bagian: str, emoji: str):
