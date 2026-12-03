@@ -131,27 +131,6 @@ def make_reputation_embed(rep_num, buyer_mention, produk, nominal, tanggal_str):
 def make_ticket_panel_embed():
     return discord.Embed(title=f"{E('ticket')} PUSAT TIKET • MIPI\nSTORE", description=("━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" "Tiket ini digunakan khusus untuk melakukan pemesanan produk dan bantuan layanan\n" "transaksi resmi **MIPI STORE**.\n\n" "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" "🔹 *Klik tombol **Buka Tiket** di bawah untuk memulai pesanan Anda.*"), color=DARK)
 
-# ===== PRICELIST TEMA 1ST MARKET - TEKS BESAR-KECIL + NYAMBUNG! =====
-def make_pricelist_embed():
-    d = load_pl()
-    list_kategori = ""
-    for k, v in d.items():
-        list_kategori += f"• {v.get('emoji','🎫')} {v.get('title',k.upper())}\n"
-    e = discord.Embed(
-        title="🏷️ DAFTAR HARGA ROBUX • MIPI STORE",
-        description=(
-            f"**Silakan pilih kategori produk pada menu dropdown di bawah:**\n"
-            f"{list_kategori}\n"
-            f"-# *• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.*\n"
-            f"-# *• Rincian harga akan muncul secara privat (mode dismiss message).*"
-        ),
-        color=DARK
-    )
-    if PRICELIST_BANNER_URL:
-        e.set_image(url=PRICELIST_BANNER_URL)
-    # NO FOOTER BIAR NYAMBUNG KAYAK 1ST MARKET!
-    return e
-
 def make_topsultan_embed():
     e = discord.Embed(
         title="👑 TOP SULTAN • MIPI STORE",
@@ -377,14 +356,14 @@ async def ticket_slash(i: discord.Interaction):
         await i.followup.send(f"❌ Error: {e}", ephemeral=True)
 bot.tree.add_command(ticket_slash)
 
-# ===== PRICELIST DROPDOWN - TEKS BESAR-KECIL JUGA! =====
-class PricelistSelect(discord.ui.Select):
+# ===== PRICELIST V2 - DROPDOWN DI DALAM KOTAK! NYAMBUNG! =====
+class PricelistSelectV2(discord.ui.Select):
     def __init__(self):
         d = load_pl()
         options = []
         for k, v in d.items():
             options.append(discord.SelectOption(label=v.get("title", k.upper())[:100], value=k, description="Klik buat liat harga"))
-        super().__init__(placeholder="Pilih Kategori Produk (Robux / Akun / Jasa)", options=options, custom_id="pl_select_new")
+        super().__init__(placeholder="Pilih Kategori Produk (Robux / Akun / Jasa)", options=options, custom_id="pl_select_v2")
     async def callback(self, i: discord.Interaction):
         d = load_pl()[self.values[0]]
         e = discord.Embed(
@@ -395,19 +374,41 @@ class PricelistSelect(discord.ui.Select):
         if PRICELIST_BANNER_URL:
             e.set_image(url=PRICELIST_BANNER_URL)
         await i.response.send_message(embed=e, ephemeral=True)
-class PricelistView(discord.ui.View):
-    def __init__(self):
-        super().__init__(timeout=None)
-        self.add_item(PricelistSelect())
+
+def make_pricelist_layout():
+    d = load_pl()
+    list_kategori = ""
+    for k, v in d.items():
+        list_kategori += f"• {v.get('emoji','🎫')} {v.get('title',k.upper())}\n"
+    # Text atas - GEDE, SEDANG, KECIL kayak 1st Market!
+    text = (
+        f"# 🏷️ DAFTAR HARGA ROBUX • MIPI STORE\n"
+        f"**Silakan pilih kategori produk pada menu dropdown di bawah:**\n"
+        f"{list_kategori}\n"
+        f"-# *• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.*\n"
+        f"-# *• Rincian harga akan muncul secara privat (mode dismiss message).*"
+    )
+    layout = discord.ui.LayoutView()
+    container = discord.ui.Container(accent_colour=DARK)
+    container.add_item(discord.ui.TextDisplay(text))
+    # Banner di tengah - nyambung!
+    if PRICELIST_BANNER_URL:
+        container.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(media=PRICELIST_BANNER_URL)))
+    container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
+    # Dropdown DI DALAM container - INI KUNCINYA! Bukan di luar lagi!
+    container.add_item(discord.ui.ActionRow(PricelistSelectV2()))
+    layout.add_item(container)
+    return layout
+
 @bot.command(name="pricelist", aliases=["priclist", "pricelistt", "pl"])
 async def pricelist_prefix(ctx):
-    await ctx.send(embed=make_pricelist_embed(), view=PricelistView())
+    await ctx.send(view=make_pricelist_layout())
     try: await ctx.message.delete()
     except: pass
 @app_commands.command(name="pricelist", description="Lihat Pricelist MIPI STORE")
 async def pricelist_slash(i: discord.Interaction):
     await i.response.defer(ephemeral=False)
-    await i.followup.send(embed=make_pricelist_embed(), view=PricelistView())
+    await i.followup.send(view=make_pricelist_layout())
 bot.tree.add_command(pricelist_slash)
 
 class EditHargaModal(discord.ui.Modal, title="✏️ Edit Harga"):
@@ -529,7 +530,6 @@ async def on_ready():
     bot.add_view(TicketControlView())
     bot.add_view(PanelPricelistView())
     bot.add_view(PanelEmojiView())
-    bot.add_view(PricelistView())
     print(f"✅ Bot online sebagai {bot.user}")
     try:
         synced = await bot.tree.sync()
