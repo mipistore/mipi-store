@@ -838,262 +838,154 @@ class MegaPanelView(discord.ui.View):
         super().__init__(timeout=None)
     @discord.ui.button(label="Edit Harga", style=discord.ButtonStyle.primary, emoji="✏️", custom_id="mega_edit_harga")
     async def b1(self, i, b):
-        try:
-            await i.response.send_modal(EditHargaModal())
-        except Exception as e:
-            log_error("MEGA1", e)
+        await i.response.send_modal(EditHargaModal())
     @discord.ui.button(label="Tambah Jualan", style=discord.ButtonStyle.success, emoji="➕", custom_id="mega_tambah")
     async def b2(self, i, b):
-        try:
-            await i.response.send_modal(TambahJualanModal())
-        except Exception as e:
-            log_error("MEGA2", e)
+        await i.response.send_modal(TambahJualanModal())
     @discord.ui.button(label="Tambah Kategori", style=discord.ButtonStyle.primary, emoji="📁", custom_id="mega_kategori")
     async def b3(self, i, b):
-        try:
-            await i.response.send_modal(TambahKategoriModal())
-        except Exception as e:
-            log_error("MEGA3", e)
+        await i.response.send_modal(TambahKategoriModal())
     @discord.ui.button(label="Hapus Kategori", style=discord.ButtonStyle.danger, emoji="🗑️", custom_id="mega_hapus_kat")
     async def b4(self, i, b):
-        try:
-            await i.response.send_modal(HapusKategoriModal())
-        except Exception as e:
-            log_error("MEGA4", e)
+        await i.response.send_modal(HapusKategoriModal())
     @discord.ui.button(label="Reset Pricelist", style=discord.ButtonStyle.danger, emoji="🔄", custom_id="mega_reset_pl")
     async def b5(self, i, b):
-        try:
-            json.dump(PRICELIST_DEFAULT, open(PL_FILE, "w"), indent=2)
-            await i.response.send_message("Pricelist di reset!", ephemeral=True)
-        except Exception as e:
-            log_error("MEGA5", e)
+        json.dump(PRICELIST_DEFAULT, open(PL_FILE, "w"), indent=2)
+        await i.response.send_message("Pricelist di reset!", ephemeral=True)
     @discord.ui.button(label="Ganti Banner", style=discord.ButtonStyle.secondary, emoji="🖼️", custom_id="mega_banner")
     async def b6(self, i, b):
-        try:
-            await i.response.send_modal(GantiBannerModal())
-        except Exception as e:
-            log_error("MEGA6", e)
+        await i.response.send_modal(GantiBannerModal())
     @discord.ui.button(label="Ganti Nama Toko", style=discord.ButtonStyle.secondary, emoji="🏪", custom_id="mega_nama")
     async def b7(self, i, b):
-        try:
-            await i.response.send_modal(GantiNamaTokoModal())
-        except Exception as e:
-            log_error("MEGA7", e)
+        await i.response.send_modal(GantiNamaTokoModal())
     @discord.ui.button(label="Ganti Emoji Sistem", style=discord.ButtonStyle.secondary, emoji="😍", custom_id="mega_emoji_sys")
     async def b8(self, i, b):
-        try:
-            await i.response.send_modal(GantiEmojiSistemModal("ticket", "Ticket"))
-        except Exception as e:
-            log_error("MEGA8", e)
+        await i.response.send_modal(GantiEmojiSistemModal("ticket", "Ticket"))
     @discord.ui.button(label="Ganti Emoji Kategori", style=discord.ButtonStyle.secondary, emoji="😍", custom_id="mega_emoji_kat")
     async def b9(self, i, b):
-        try:
-            await i.response.send_modal(GantiEmojiKategoriModal())
-        except Exception as e:
-            log_error("MEGA9", e)
+        await i.response.send_modal(GantiEmojiKategoriModal())
     @discord.ui.button(label="Lihat Semua Emoji", style=discord.ButtonStyle.secondary, emoji="👀", custom_id="mega_lihat_emoji")
     async def b10(self, i, b):
-        try:
-            d = load_emoji()
-            txt = "\n".join([f"{v} = {k}" for k, v in d.items()])
-            await i.response.send_message(embed=discord.Embed(title="Semua Emoji", description=txt, color=PINK), ephemeral=True)
-        except Exception as e:
-            log_error("MEGA10", e)
+        d = load_emoji()
+        txt = "\n".join([f"{v} = {k}" for k, v in d.items()])
+        await i.response.send_message(embed=discord.Embed(title="Semua Emoji", description=txt, color=PINK), ephemeral=True)
     @discord.ui.button(label="Toggle Welcome", style=discord.ButtonStyle.primary, emoji="👋", custom_id="mega_welcome")
     async def b11(self, i, b):
-        try:
-            c = load_cfg()
-            c["welcome_on"] = not c["welcome_on"]
-            save_cfg(c)
-            await i.response.send_message(f"Welcome: {'ON' if c['welcome_on'] else 'OFF'}", ephemeral=True)
-        except Exception as e:
-            log_error("MEGA11", e)
+        c = load_cfg()
+        c["welcome_on"] = not c["welcome_on"]
+        save_cfg(c)
+        await i.response.send_message(f"Welcome: {'ON' if c['welcome_on'] else 'OFF'}", ephemeral=True)
     @discord.ui.button(label="Toggle DM Promo", style=discord.ButtonStyle.primary, emoji="📩", custom_id="mega_dm_promo")
     async def b12(self, i, b):
-        try:
-            c = load_cfg()
-            c["dm_promo_on"] = not c["dm_promo_on"]
-            save_cfg(c)
-            await i.response.send_message(f"DM Promo: {'ON' if c['dm_promo_on'] else 'OFF'}", ephemeral=True)
-        except Exception as e:
-            log_error("MEGA12", e)
+        c = load_cfg()
+        c["dm_promo_on"] = not c["dm_promo_on"]
+        save_cfg(c)
+        await i.response.send_message(f"DM Promo: {'ON' if c['dm_promo_on'] else 'OFF'}", ephemeral=True)
     @discord.ui.button(label="Toggle DM Review", style=discord.ButtonStyle.primary, emoji="⭐", custom_id="mega_dm_review")
     async def b13(self, i, b):
-        try:
-            c = load_cfg()
-            c["dm_review_on"] = not c["dm_review_on"]
-            save_cfg(c)
-            await i.response.send_message(f"DM Review: {'ON' if c['dm_review_on'] else 'OFF'}", ephemeral=True)
-        except Exception as e:
-            log_error("MEGA13", e)
+        c = load_cfg()
+        c["dm_review_on"] = not c["dm_review_on"]
+        save_cfg(c)
+        await i.response.send_message(f"DM Review: {'ON' if c['dm_review_on'] else 'OFF'}", ephemeral=True)
     @discord.ui.button(label="Kirim Pricelist", style=discord.ButtonStyle.success, emoji="🏷️", custom_id="mega_kirim_pl")
     async def b14(self, i, b):
-        try:
-            await i.response.send_message("Pricelist dikirim!", ephemeral=True)
-            await i.channel.send(view=make_pricelist_layout())
-        except Exception as e:
-            log_error("MEGA14", e)
+        await i.response.send_message("Pricelist dikirim!", ephemeral=True)
+        await i.channel.send(view=make_pricelist_layout())
     @discord.ui.button(label="Kirim Ticket Panel", style=discord.ButtonStyle.success, emoji="🎫", custom_id="mega_kirim_ticket")
     async def b15(self, i, b):
-        try:
-            await i.response.send_message("Ticket panel dikirim!", ephemeral=True)
-            await i.channel.send(embed=make_ticket_panel(), view=TicketView())
-        except Exception as e:
-            log_error("MEGA15", e)
+        await i.response.send_message("Ticket panel dikirim!", ephemeral=True)
+        await i.channel.send(embed=make_ticket_panel(), view=TicketView())
     @discord.ui.button(label="Kirim Welcome Test", style=discord.ButtonStyle.success, emoji="👋", custom_id="mega_welcome_test")
     async def b16(self, i, b):
-        try:
-            await i.response.send_message("Welcome test dikirim!", ephemeral=True)
-            await i.channel.send(embed=make_welcome_embed(i.user), view=WelcomeView())
-        except Exception as e:
-            log_error("MEGA16", e)
+        await i.response.send_message("Welcome test dikirim!", ephemeral=True)
+        await i.channel.send(embed=make_welcome_embed(i.user), view=WelcomeView())
     @discord.ui.button(label="Kirim Top Sultan", style=discord.ButtonStyle.secondary, emoji="👑", custom_id="mega_topsultan")
     async def b17(self, i, b):
-        try:
-            await i.response.send_message("Top Sultan dikirim!", ephemeral=True)
-            await i.channel.send(embed=make_topsultan_embed())
-        except Exception as e:
-            log_error("MEGA17", e)
+        await i.response.send_message("Top Sultan dikirim!", ephemeral=True)
+        await i.channel.send(embed=make_topsultan_embed())
     @discord.ui.button(label="Test DM Review", style=discord.ButtonStyle.secondary, emoji="⭐", custom_id="mega_test_dm")
     async def b19(self, i, b):
-        try:
-            await send_dm_review(i.user.id, 999, "Test Produk", "100000")
-            await i.response.send_message("DM Review test dikirim ke DM lu!", ephemeral=True)
-        except Exception as e:
-            log_error("MEGA19", e)
+        await send_dm_review(i.user.id, 999, "Test Produk", "100000")
+        await i.response.send_message("DM Review test dikirim ke DM lu!", ephemeral=True)
     @discord.ui.button(label="Lihat Statistik", style=discord.ButtonStyle.primary, emoji="📊", custom_id="mega_stat")
     async def b20(self, i, b):
-        try:
-            await i.response.send_message(f"Statistik {CFG('shop_name')}\nTotal Tiket: {cnt(TICKET_FILE)}\nTotal Vouch: {cnt(VOUCH_FILE)}\nTotal Reputation: {cnt(REP_FILE)}\nMember: {i.guild.member_count}", ephemeral=True)
-        except Exception as e:
-            log_error("MEGA20", e)
+        await i.response.send_message(f"Statistik {CFG('shop_name')}\nTotal Tiket: {cnt(TICKET_FILE)}\nTotal Vouch: {cnt(VOUCH_FILE)}\nTotal Reputation: {cnt(REP_FILE)}\nMember: {i.guild.member_count}", ephemeral=True)
     @discord.ui.button(label="Ganti Teks Welcome", style=discord.ButtonStyle.secondary, emoji="✏️", custom_id="mega_welcome_text")
     async def b21(self, i, b):
-        try:
-            await i.response.send_modal(GantiWelcomeModal())
-        except Exception as e:
-            log_error("MEGA21", e)
+        await i.response.send_modal(GantiWelcomeModal())
     @discord.ui.button(label="Ganti Teks Promo", style=discord.ButtonStyle.secondary, emoji="✏️", custom_id="mega_promo_text")
     async def b22(self, i, b):
-        try:
-            await i.response.send_modal(GantiPromoModal())
-        except Exception as e:
-            log_error("MEGA22", e)
+        await i.response.send_modal(GantiPromoModal())
+    @discord.ui.button(label="NEXT HALAMAN 2 >>", style=discord.ButtonStyle.success, emoji="➡️", custom_id="mega_next")
+    async def bnext(self, i, b):
+        await i.response.edit_message(embed=make_mega_panel_embed(), view=MegaPanelView2())
+class MegaPanelView2(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+    @discord.ui.button(label="<< BACK", style=discord.ButtonStyle.secondary, emoji="⬅️", custom_id="mega_back")
+    async def bback(self, i, b):
+        await i.response.edit_message(embed=make_mega_panel_embed(), view=MegaPanelView())
     @discord.ui.button(label="Reset Config", style=discord.ButtonStyle.danger, emoji="⚠️", custom_id="mega_reset_cfg")
     async def b23(self, i, b):
-        try:
-            json.dump(CFG_DEFAULT, open(CFG_FILE, "w"), indent=2)
-            await i.response.send_message("Config di reset!", ephemeral=True)
-        except Exception as e:
-            log_error("MEGA23", e)
+        json.dump(CFG_DEFAULT, open(CFG_FILE, "w"), indent=2)
+        await i.response.send_message("Config di reset!", ephemeral=True)
     @discord.ui.button(label="Ganti DANA", style=discord.ButtonStyle.primary, emoji="💙", custom_id="mega_dana")
     async def b24(self, i, b):
-        try:
-            await i.response.send_modal(GantiPayModal("dana", "DANA"))
-        except Exception as e:
-            log_error("MEGA24", e)
+        await i.response.send_modal(GantiPayModal("dana", "DANA"))
     @discord.ui.button(label="Ganti OVO", style=discord.ButtonStyle.primary, emoji="💜", custom_id="mega_ovo")
     async def b25(self, i, b):
-        try:
-            await i.response.send_modal(GantiPayModal("ovo", "OVO"))
-        except Exception as e:
-            log_error("MEGA25", e)
+        await i.response.send_modal(GantiPayModal("ovo", "OVO"))
     @discord.ui.button(label="Ganti GOPAY", style=discord.ButtonStyle.success, emoji="💚", custom_id="mega_gopay")
     async def b26(self, i, b):
-        try:
-            await i.response.send_modal(GantiPayModal("gopay", "GOPAY"))
-        except Exception as e:
-            log_error("MEGA26", e)
+        await i.response.send_modal(GantiPayModal("gopay", "GOPAY"))
     @discord.ui.button(label="Ganti QRIS", style=discord.ButtonStyle.success, emoji="📱", custom_id="mega_qris")
     async def b27(self, i, b):
-        try:
-            await i.response.send_modal(GantiPayModal("qris_url", "QRIS Link Gambar"))
-        except Exception as e:
-            log_error("MEGA27", e)
+        await i.response.send_modal(GantiPayModal("qris_url", "QRIS Link Gambar"))
     @discord.ui.button(label="Ganti Bank", style=discord.ButtonStyle.secondary, emoji="🏦", custom_id="mega_bank")
     async def b28(self, i, b):
-        try:
-            await i.response.send_modal(GantiPayModal("bank", "Bank"))
-        except Exception as e:
-            log_error("MEGA28", e)
+        await i.response.send_modal(GantiPayModal("bank", "Bank"))
     @discord.ui.button(label="Kirim Pay Panel", style=discord.ButtonStyle.success, emoji="💳", custom_id="mega_kirim_pay")
     async def b29(self, i, b):
-        try:
-            await i.response.send_message("Pay panel dikirim!", ephemeral=True)
-            await i.channel.send(embed=make_pay_embed(), view=PayView())
-        except Exception as e:
-            log_error("MEGA29", e)
+        await i.response.send_message("Pay panel dikirim!", ephemeral=True)
+        await i.channel.send(embed=make_pay_embed(), view=PayView())
     @discord.ui.button(label="Kirim Cara Order", style=discord.ButtonStyle.success, emoji="🛒", custom_id="mega_kirim_order")
     async def b30(self, i, b):
-        try:
-            await i.response.send_message("Cara order dikirim!", ephemeral=True)
-            await i.channel.send(embed=make_order_embed(), view=WelcomeView())
-        except Exception as e:
-            log_error("MEGA30", e)
+        await i.response.send_message("Cara order dikirim!", ephemeral=True)
+        await i.channel.send(embed=make_order_embed(), view=WelcomeView())
     @discord.ui.button(label="Tambah Stock", style=discord.ButtonStyle.primary, emoji="📦", custom_id="mega_addstock")
     async def b31(self, i, b):
-        try:
-            await i.response.send_modal(AddStockModal())
-        except Exception as e:
-            log_error("MEGA31", e)
+        await i.response.send_modal(AddStockModal())
     @discord.ui.button(label="Tambah Promo", style=discord.ButtonStyle.success, emoji="🎉", custom_id="mega_addpromo")
     async def b32(self, i, b):
-        try:
-            await i.response.send_modal(AddPromoModal())
-        except Exception as e:
-            log_error("MEGA32", e)
+        await i.response.send_modal(AddPromoModal())
     @discord.ui.button(label="Buat Giveaway", style=discord.ButtonStyle.success, emoji="🎁", custom_id="mega_give")
     async def b33(self, i, b):
-        try:
-            await i.response.send_modal(GiveawayModal())
-        except Exception as e:
-            log_error("MEGA33", e)
+        await i.response.send_modal(GiveawayModal())
     @discord.ui.button(label="Maintenance ON/OFF", style=discord.ButtonStyle.danger, emoji="🛠️", custom_id="mega_maint")
     async def b34(self, i, b):
-        try:
-            c = load_cfg()
-            c["maintenance"] = not c.get("maintenance", False)
-            save_cfg(c)
-            await i.response.send_message(f"Maintenance: {'ON' if c['maintenance'] else 'OFF'}", ephemeral=True)
-        except Exception as e:
-            log_error("MEGA34", e)
+        c = load_cfg()
+        c["maintenance"] = not c.get("maintenance", False)
+        save_cfg(c)
+        await i.response.send_message(f"Maintenance: {'ON' if c['maintenance'] else 'OFF'}", ephemeral=True)
     @discord.ui.button(label="Broadcast Promo", style=discord.ButtonStyle.primary, emoji="📢", custom_id="mega_broadcast")
     async def b35(self, i, b):
-        try:
-            await i.response.send_modal(BroadcastModal())
-        except Exception as e:
-            log_error("MEGA35", e)
+        await i.response.send_modal(BroadcastModal())
     @discord.ui.button(label="Blacklist User", style=discord.ButtonStyle.danger, emoji="🚫", custom_id="mega_blacklist")
     async def b36(self, i, b):
-        try:
-            await i.response.send_modal(BlacklistModal())
-        except Exception as e:
-            log_error("MEGA36", e)
+        await i.response.send_modal(BlacklistModal())
     @discord.ui.button(label="Warn User", style=discord.ButtonStyle.danger, emoji="⚠️", custom_id="mega_warn")
     async def b37(self, i, b):
-        try:
-            await i.response.send_modal(WarnModal())
-        except Exception as e:
-            log_error("MEGA37", e)
+        await i.response.send_modal(WarnModal())
     @discord.ui.button(label="Kasih Coins", style=discord.ButtonStyle.success, emoji="🪙", custom_id="mega_coins")
     async def b38(self, i, b):
-        try:
-            await i.response.send_modal(GiveCoinsModal())
-        except Exception as e:
-            log_error("MEGA38", e)
+        await i.response.send_modal(GiveCoinsModal())
     @discord.ui.button(label="Kirim Rules", style=discord.ButtonStyle.secondary, emoji="📜", custom_id="mega_rules")
     async def b39(self, i, b):
-        try:
-            await i.response.send_message("Rules dikirim!", ephemeral=True)
-            await i.channel.send(embed=discord.Embed(title="PERATURAN - MIPI STORE", description="1. Dilarang menipu\n2. Dilarang spam\n3. Hormati admin\n4. Jangan TF sebelum admin konfirmasi", color=RED))
-        except Exception as e:
-            log_error("MEGA39", e)
+        await i.response.send_message("Rules dikirim!", ephemeral=True)
+        await i.channel.send(embed=discord.Embed(title="PERATURAN - MIPI STORE", description="1. Dilarang menipu\n2. Dilarang spam\n3. Hormati admin\n4. Jangan TF sebelum admin konfirmasi", color=RED))
     @discord.ui.button(label="Info Bot", style=discord.ButtonStyle.secondary, emoji="🤖", custom_id="mega_info")
     async def b40(self, i, b):
-        try:
-            await i.response.send_message(f"MIPI STORE Bot\nServer: {i.guild.name}\nMember: {i.guild.member_count}\nPing: {round(bot.latency*1000)}ms", ephemeral=True)
-        except Exception as e:
-            log_error("MEGA40", e)
+        await i.response.send_message(f"MIPI STORE Bot\nServer: {i.guild.name}\nMember: {i.guild.member_count}\nPing: {round(bot.latency*1000)}ms", ephemeral=True)
 class EditHargaModal(discord.ui.Modal, title="Edit Harga"):
     kategori = discord.ui.TextInput(label="Kategori", placeholder="vilog / send / payout / dll", required=True)
     nama = discord.ui.TextInput(label="Nama Item", placeholder="Contoh: 100 Robux", required=True)
@@ -1715,6 +1607,7 @@ async def on_ready():
         bot.add_view(TicketView())
         bot.add_view(TicketControlView())
         bot.add_view(MegaPanelView())
+        bot.add_view(MegaPanelView2())
         bot.add_view(WelcomeView())
         bot.add_view(PricelistFallbackView())
         bot.add_view(PayView())
