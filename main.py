@@ -9,7 +9,7 @@ intents.message_content = True
 intents.members = True
 intents.guilds = True
 intents.dm_messages = True
-bot = commands.Bot(command_prefix="!", intents=intents)
+bot = commands.Bot(command_prefix="!", intents=intents, help_command=None)
 ADMIN_IDS = [123456789012345678]
 LOG_CHANNEL_ID = 1577221997166067754
 VOUCH_CHANNEL_ID = 1561769924085686384
