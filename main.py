@@ -19,10 +19,16 @@ ADMIN_IDS = [123456789012345678]
 LOG_CHANNEL_ID = 1577221997166067754
 VOUCH_CHANNEL_ID = 1561769924085686384
 REPUTATION_CHANNEL_ID = 1577220129840955422
-VOUCH_BANNER_URL = ""
-TICKET_BANNER_URL = ""
-REPUTATION_BANNER_URL = ""
-PRICELIST_BANNER_URL = ""
+
+# ===== BANNER MIPI STORE - PAKE DI 3 TEMPAT DOANG! =====
+# Banner dari GitHub lu - IMG_7920.jpeg
+BANNER_MIPI = "https://raw.githubusercontent.com/mipistore/mipi-music-bot/main/IMG_7920.jpeg"
+
+PRICELIST_BANNER_URL = BANNER_MIPI  # 1. Pricelist pake banner
+VOUCH_BANNER_URL = BANNER_MIPI      # 2. Vouch pake banner
+TOPSULTAN_BANNER_URL = BANNER_MIPI  # 3. Topsultan pake banner
+TICKET_BANNER_URL = ""              # Ticket gak pake
+REPUTATION_BANNER_URL = ""          # Reputation gak pake
 
 def is_admin_slash(i: discord.Interaction):
     return i.user.id in ADMIN_IDS or i.user.guild_permissions.administrator
@@ -72,23 +78,17 @@ PRICELIST_DEFAULT = {
     "perbaikidc": {"title": "Perbaiki DC Dan Tambah Sistem", "emoji": "🛠️", "items": "• [PERBAIKI]\n• Perbaiki Biasa - Rp 15.000\n• Perbaiki Susah - Rp 50.000\n• [TAMBAH SISTEM]\n• Tambah Simple - Rp 15.000\n• Tambah Sedang - Rp 30.000\n• Tambah Banyak - Rp 50.000"},
 }
 
-# ===== LOAD PRICELIST - AUTO RESET KALO MASIH ADA YANG LAMA! =====
 def load_pl():
     try:
         d = json.load(open(PL_FILE))
         old_keys = {"via_username", "via_login", "via_komunitas", "plus", "gig", "gamepass", "akun"}
         if any(k in d for k in old_keys) or len(d) != 11:
-            print("⚠️ Ketemu pricelist lama! Auto reset ke 11 kategori baru!")
             json.dump(PRICELIST_DEFAULT, open(PL_FILE, "w"), indent=2)
             return PRICELIST_DEFAULT
         fixed = {}
         for k, v in d.items():
-            if not isinstance(v, dict):
-                continue
-            title = v.get("title") or v.get("judul") or k.upper()
-            emoji = v.get("emoji") or "🎫"
-            items = v.get("items") or v.get("harga") or "• Barang baru - Rp 0"
-            fixed[k] = {"title": title, "emoji": emoji, "items": items}
+            if not isinstance(v, dict): continue
+            fixed[k] = {"title": v.get("title") or k.upper(), "emoji": v.get("emoji") or "🎫", "items": v.get("items") or "• Barang baru - Rp 0"}
         return fixed
     except:
         json.dump(PRICELIST_DEFAULT, open(PL_FILE, "w"), indent=2)
@@ -133,32 +133,33 @@ def make_reputation_embed(rep_num, buyer_mention, produk, nominal, tanggal_str):
 def make_ticket_panel_embed():
     return discord.Embed(title=f"{E('ticket')} PUSAT TIKET • MIPI\nSTORE", description=("━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" "Tiket ini digunakan khusus untuk melakukan pemesanan produk dan bantuan layanan\n" "transaksi resmi **MIPI STORE**.\n\n" "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" "🔹 *Klik tombol **Buka Tiket** di bawah untuk memulai pesanan Anda.*"), color=DARK)
 
-# ===== PRICELIST HEMAT RUANG - CUMA LIST KATEGORI, HARGA DI DROPDOWN! =====
+# ===== PRICELIST TEMA 1ST MARKET + BANNER GITHUB! =====
 def make_pricelist_embed():
     d = load_pl()
     list_kategori = ""
     for k, v in d.items():
-        title = v.get("title", k.upper())
-        emoji = v.get("emoji", "🎫")
-        list_kategori += f"• {emoji} {title}\n"
+        list_kategori += f"• {v.get('emoji','🎫')} {v.get('title',k.upper())}\n"
     e = discord.Embed(
-        title=f"{E('pricelist')} DAFTAR HARGA\nROBUX • MIPI STORE",
-        description=(
-            f"🎫 **Silakan pilih kategori produk pada menu\ndropdown di bawah:**\n"
-            f"{list_kategori}\n"
-            f"*• Harga sewaktu-waktu dapat berubah\nmengikuti rate pasar.*\n"
-            f"*• Klik dropdown di bawah buat liat harga lengkap!*"
-        ),
+        title="🏷️ DAFTAR HARGA\nROBUX • MIPI STORE",
+        description=(f"🏷️ **Silakan pilih kategori produk pada menu\ndropdown di bawah:**\n{list_kategori}\n*• Harga sewaktu-waktu dapat berubah\nmengikuti rate pasar.*\n*• Rincian harga akan muncul secara privat\n(mode dismiss message).*"),
         color=DARK
     )
-    if PRICELIST_BANNER_URL:
-        e.set_image(url=PRICELIST_BANNER_URL)
+    if PRICELIST_BANNER_URL: e.set_image(url=PRICELIST_BANNER_URL)
+    e.set_footer(text="MIPI STORE")
+    return e
+
+def make_topsultan_embed():
+    e = discord.Embed(
+        title="👑 TOP SULTAN • MIPI STORE",
+        description="Daftar Sultan teratas MIPI STORE!\n\n🥇 **#1 -** ...\n🥈 **#2 -** ...\n🥉 **#3 -** ...",
+        color=PINK
+    )
+    if TOPSULTAN_BANNER_URL: e.set_image(url=TOPSULTAN_BANNER_URL)
     e.set_footer(text="MIPI STORE")
     return e
 
 def make_panel_pricelist_embed():
     return discord.Embed(title="⚙️ PANEL PRICELIST • MIPI STORE", description="Halo Raf! Mau ngapain?\n\n✏️ **Edit Harga** - Ganti harga barang\n➕ **Tambah Jualan** - Tambah barang baru\n📁 **Tambah Kategori** - Bikin kategori baru + emoji nitro\n\nTinggal klik tombol di bawah ya! 👇", color=0xff69b4)
-
 def make_panel_emoji_embed():
     return discord.Embed(title="😍 PANEL EMOJI • MIPI STORE", description="Halo Raf! Mau ganti emoji yang mana?\n\n🎫 **Emoji Ticket**\n🏷️ **Emoji Pricelist**\n📌 **Emoji Vouch**\n⭐ **Emoji Reputation**\n\nTinggal klik tombol di bawah ya! 👇", color=0xff69b4)
 
@@ -167,13 +168,19 @@ async def ping_prefix(ctx):
     await ctx.send(f"Pong! Bot nyala ✅ | ID lu: `{ctx.author.id}` | Admin? {is_admin_ctx(ctx)}")
 @bot.command(name="id")
 async def id_prefix(ctx):
-    await ctx.send(f"ID lu: `{ctx.author.id}`\nCopy ID ini, paste ke ADMIN_IDS di kode!")
+    await ctx.send(f"ID lu: `{ctx.author.id}`")
 
 @bot.command(name="reset-pricelist")
 async def reset_pl_cmd(ctx):
     if not is_admin_ctx(ctx): return await ctx.send("❌ Admin only!", delete_after=5)
     json.dump(PRICELIST_DEFAULT, open(PL_FILE, "w"), indent=2)
-    await ctx.send("✅ Pricelist udah di reset ke 11 kategori baru + harga lengkap! Coba ketik `!pricelist` lagi!")
+    await ctx.send("✅ Pricelist udah di reset!")
+
+@bot.command(name="topsultan")
+async def topsultan_prefix(ctx):
+    await ctx.send(embed=make_topsultan_embed())
+    try: await ctx.message.delete()
+    except: pass
 
 @bot.command(name="vouch")
 async def vouch_prefix(ctx, user: discord.Member = None, produk: str = "Payout (20Kx)", rating: int = 5, *, ulasan: str = "Fast & Aman"):
@@ -220,13 +227,11 @@ class TicketFormModal(discord.ui.Modal, title="Formulir Pemesanan Tiket"):
     catatan = discord.ui.TextInput(label="Catatan Tambahan", placeholder="Tuliskan catatan tambahan jika ada...", required=False, style=discord.TextStyle.paragraph, max_length=1000)
     async def on_submit(self, i: discord.Interaction):
         await create_ticket_new(i, self.jenis.value, self.jumlah.value, self.catatan.value)
-
 class TicketView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
     @discord.ui.button(label="Buka Tiket", style=discord.ButtonStyle.secondary, emoji="🎫", custom_id="ticket_open_new")
     async def open_ticket(self, i: discord.Interaction, b: discord.ui.Button):
         await i.response.send_modal(TicketFormModal())
-
 class DoneModal(discord.ui.Modal, title="✅ Pesanan Selesai - Reputation"):
     produk = discord.ui.TextInput(label="Produk", placeholder="Contoh: Payout (20Kx)", required=True, max_length=100)
     nominal = discord.ui.TextInput(label="Nominal", placeholder="Contoh: 2300000", required=True, max_length=50)
@@ -244,7 +249,6 @@ class DoneModal(discord.ui.Modal, title="✅ Pesanan Selesai - Reputation"):
         data["rep_link_foto"] = self.link_foto.value.strip()
         await i.response.send_message(f"✅ Produk: **{self.produk.value}**\n✅ Nominal: **{nominal_str}**\n✅ Link Foto: **Udah di isi!**\n\nLangsung kirim reputation ya...", ephemeral=False)
         await send_reputation_and_close(i.channel, i.user, [], link_foto=data["rep_link_foto"])
-
 async def send_reputation_and_close(channel, closer, attachments, link_foto=""):
     data = ticket_data.get(channel.id)
     if not data: return
@@ -282,7 +286,6 @@ async def send_reputation_and_close(channel, closer, attachments, link_foto=""):
     await asyncio.sleep(5)
     try: await channel.delete()
     except: pass
-
 async def close_ticket_logic(i: discord.Interaction, data: dict):
     try:
         if not i.response.is_done(): await i.response.defer(ephemeral=True)
@@ -312,7 +315,6 @@ async def close_ticket_logic(i: discord.Interaction, data: dict):
     await asyncio.sleep(5)
     try: await i.channel.delete()
     except: pass
-
 class TicketControlView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
     @discord.ui.button(label="Tutup Tiket", style=discord.ButtonStyle.secondary, emoji="🔒", custom_id="ticket_close_new")
@@ -340,7 +342,6 @@ class TicketControlView(discord.ui.View):
         if not data: return await i.response.send_message("❌ Data ticket gak ketemu!", ephemeral=True)
         if not is_admin_slash(i): return await i.response.send_message("❌ Admin only!", ephemeral=True)
         await i.response.send_modal(DoneModal())
-
 async def create_ticket_new(i, jenis, jumlah, catatan):
     await i.response.defer(ephemeral=True)
     g = i.guild
@@ -357,13 +358,11 @@ async def create_ticket_new(i, jenis, jumlah, catatan):
     e.timestamp = datetime.now()
     await ch.send(content=f"🔔 {i.user.mention} membuka tiket!", embed=e, view=TicketControlView())
     await i.followup.send(f"✅ Tiket kamu dibuat! {ch.mention}", ephemeral=True)
-
 @bot.command(name="ticket", aliases=["tiket", "tickett"])
 async def ticket_prefix(ctx):
     await ctx.send(embed=make_ticket_panel_embed(), view=TicketView())
     try: await ctx.message.delete()
     except: pass
-
 @app_commands.command(name="ticket", description="Kirim Panel Ticket MIPI STORE")
 async def ticket_slash(i: discord.Interaction):
     await i.response.defer(ephemeral=False)
@@ -374,45 +373,33 @@ async def ticket_slash(i: discord.Interaction):
         await i.followup.send(f"❌ Error: {e}", ephemeral=True)
 bot.tree.add_command(ticket_slash)
 
-# ===== PRICELIST DROPDOWN - HEMAT RUANG! =====
+# ===== PRICELIST DROPDOWN TEMA 1ST MARKET =====
 class PricelistSelect(discord.ui.Select):
     def __init__(self):
         d = load_pl()
         options = []
         for k, v in d.items():
-            title = v.get("title", k.upper())
-            options.append(discord.SelectOption(label=title[:100], value=k, description="Klik buat liat harga"))
-        super().__init__(placeholder="Pilih Kategori Produk - Klik Buat Liat Harga", options=options, custom_id="pl_select_new")
+            options.append(discord.SelectOption(label=v.get("title", k.upper())[:100], value=k, description="Klik buat liat harga"))
+        super().__init__(placeholder="Pilih Kategori Produk", options=options, custom_id="pl_select_new")
     async def callback(self, i: discord.Interaction):
         d = load_pl()[self.values[0]]
-        title = d.get("title", self.values[0].upper())
-        emoji = d.get("emoji", "🎫")
-        items = d.get("items", "• Barang baru - Rp 0")
-        e = discord.Embed(title=f"{emoji} {title} • MIPI STORE", description=f"{items}", color=DARK)
+        e = discord.Embed(title=f"{d.get('emoji','🎫')} {d.get('title','')} • MIPI STORE", description=f"{d.get('items','')}", color=DARK)
+        if PRICELIST_BANNER_URL: e.set_image(url=PRICELIST_BANNER_URL)
         e.set_footer(text="MIPI STORE • Fast & Aman")
         await i.response.send_message(embed=e, ephemeral=True)
-
 class PricelistView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
         self.add_item(PricelistSelect())
-
 @bot.command(name="pricelist", aliases=["priclist", "pricelistt", "pl"])
 async def pricelist_prefix(ctx):
-    try:
-        await ctx.send(embed=make_pricelist_embed(), view=PricelistView())
-    except Exception as e:
-        await ctx.send(f"❌ Error pricelist: {e}")
+    await ctx.send(embed=make_pricelist_embed(), view=PricelistView())
     try: await ctx.message.delete()
     except: pass
-
 @app_commands.command(name="pricelist", description="Lihat Pricelist MIPI STORE")
 async def pricelist_slash(i: discord.Interaction):
     await i.response.defer(ephemeral=False)
-    try:
-        await i.followup.send(embed=make_pricelist_embed(), view=PricelistView())
-    except Exception as e:
-        await i.followup.send(f"❌ Error pricelist: {e}")
+    await i.followup.send(embed=make_pricelist_embed(), view=PricelistView())
 bot.tree.add_command(pricelist_slash)
 
 class EditHargaModal(discord.ui.Modal, title="✏️ Edit Harga"):
@@ -453,7 +440,6 @@ class PanelPricelistView(discord.ui.View):
     async def e2(self, i, b): await i.response.send_modal(TambahJualanModal())
     @discord.ui.button(label="Tambah Kategori", style=discord.ButtonStyle.primary, emoji="📁", custom_id="pl_kategori_new")
     async def e4(self, i, b): await i.response.send_modal(TambahKategoriModal())
-
 @bot.command(name="panel-pricelist", aliases=["panelharga", "harga"])
 async def panel_pl_prefix(ctx):
     if not is_admin_ctx(ctx): return await ctx.send("❌ Admin only!", delete_after=5)
@@ -464,7 +450,7 @@ async def panel_pl_prefix(ctx):
 async def panel_pl_slash(i: discord.Interaction):
     await i.response.defer(ephemeral=True)
     try:
-        if not is_admin_slash(i): return await i.followup.send("❌ Admin only! ID lu belum masuk ADMIN_IDS! Ketik !id buat cek!", ephemeral=True)
+        if not is_admin_slash(i): return await i.followup.send("❌ Admin only!", ephemeral=True)
         await i.followup.send(embed=make_panel_pricelist_embed(), view=PanelPricelistView(), ephemeral=True)
     except Exception as e:
         await i.followup.send(f"❌ Error: {e}", ephemeral=True)
@@ -474,7 +460,7 @@ class GantiEmojiSistemModal(discord.ui.Modal, title="😍 Ganti Emoji Sistem"):
     def __init__(self, key: str, label: str):
         super().__init__()
         self.key = key
-        self.emoji_input = discord.ui.TextInput(label=f"Emoji Baru Buat {label}", placeholder="Paste <:mipi:123456789> atau <a:mipi:123456789> disini", required=True)
+        self.emoji_input = discord.ui.TextInput(label=f"Emoji Baru Buat {label}", placeholder="Paste <:mipi:123456789> disini", required=True)
         self.add_item(self.emoji_input)
     async def on_submit(self, i: discord.Interaction):
         d = load_emoji(); d[self.key] = self.emoji_input.value.strip(); save_emoji(d)
@@ -513,7 +499,6 @@ class PanelEmojiView(discord.ui.View):
         d = load_emoji()
         txt = "\n".join([f"{v} = `{k}`" for k, v in d.items()])
         await i.response.send_message(embed=discord.Embed(title="👀 Semua Emoji Saat Ini • MIPI STORE", description=txt, color=PINK), ephemeral=True)
-
 @bot.command(name="panel-emoji", aliases=["panelemoji", "emoji"])
 async def panel_emoji_prefix(ctx):
     if not is_admin_ctx(ctx): return await ctx.send("❌ Admin only!", delete_after=5)
@@ -540,7 +525,7 @@ async def on_ready():
     print(f"✅ Bot online sebagai {bot.user}")
     try:
         synced = await bot.tree.sync()
-        print(f"✅ Sync {len(synced)} slash commands! ! + / dua-duanya aktif!")
+        print(f"✅ Sync {len(synced)} slash commands!")
     except Exception as e:
         print(f"Sync error: {e}")
 
