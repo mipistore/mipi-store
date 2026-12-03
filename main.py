@@ -21,14 +21,12 @@ VOUCH_CHANNEL_ID = 1561769924085686384
 REPUTATION_CHANNEL_ID = 1577220129840955422
 
 # ===== BANNER MIPI STORE - PAKE DI 3 TEMPAT DOANG! =====
-# Banner dari GitHub lu - IMG_7920.jpeg
 BANNER_MIPI = "https://raw.githubusercontent.com/mipistore/mipi-music-bot/main/IMG_7920.jpeg"
-
-PRICELIST_BANNER_URL = BANNER_MIPI  # 1. Pricelist pake banner
-VOUCH_BANNER_URL = BANNER_MIPI      # 2. Vouch pake banner
-TOPSULTAN_BANNER_URL = BANNER_MIPI  # 3. Topsultan pake banner
-TICKET_BANNER_URL = ""              # Ticket gak pake
-REPUTATION_BANNER_URL = ""          # Reputation gak pake
+PRICELIST_BANNER_URL = BANNER_MIPI
+VOUCH_BANNER_URL = BANNER_MIPI
+TOPSULTAN_BANNER_URL = BANNER_MIPI
+TICKET_BANNER_URL = ""
+REPUTATION_BANNER_URL = ""
 
 def is_admin_slash(i: discord.Interaction):
     return i.user.id in ADMIN_IDS or i.user.guild_permissions.administrator
@@ -133,29 +131,35 @@ def make_reputation_embed(rep_num, buyer_mention, produk, nominal, tanggal_str):
 def make_ticket_panel_embed():
     return discord.Embed(title=f"{E('ticket')} PUSAT TIKET • MIPI\nSTORE", description=("━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" "Tiket ini digunakan khusus untuk melakukan pemesanan produk dan bantuan layanan\n" "transaksi resmi **MIPI STORE**.\n\n" "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" "🔹 *Klik tombol **Buka Tiket** di bawah untuk memulai pesanan Anda.*"), color=DARK)
 
-# ===== PRICELIST TEMA 1ST MARKET + BANNER GITHUB! =====
+# ===== PRICELIST TEMA 1ST MARKET - TEKS BESAR-KECIL + NYAMBUNG! =====
 def make_pricelist_embed():
     d = load_pl()
     list_kategori = ""
     for k, v in d.items():
         list_kategori += f"• {v.get('emoji','🎫')} {v.get('title',k.upper())}\n"
     e = discord.Embed(
-        title="🏷️ DAFTAR HARGA\nROBUX • MIPI STORE",
-        description=(f"🏷️ **Silakan pilih kategori produk pada menu\ndropdown di bawah:**\n{list_kategori}\n*• Harga sewaktu-waktu dapat berubah\nmengikuti rate pasar.*\n*• Rincian harga akan muncul secara privat\n(mode dismiss message).*"),
+        title="🏷️ DAFTAR HARGA ROBUX • MIPI STORE",
+        description=(
+            f"**Silakan pilih kategori produk pada menu dropdown di bawah:**\n"
+            f"{list_kategori}\n"
+            f"-# *• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.*\n"
+            f"-# *• Rincian harga akan muncul secara privat (mode dismiss message).*"
+        ),
         color=DARK
     )
-    if PRICELIST_BANNER_URL: e.set_image(url=PRICELIST_BANNER_URL)
-    e.set_footer(text="MIPI STORE")
+    if PRICELIST_BANNER_URL:
+        e.set_image(url=PRICELIST_BANNER_URL)
+    # NO FOOTER BIAR NYAMBUNG KAYAK 1ST MARKET!
     return e
 
 def make_topsultan_embed():
     e = discord.Embed(
         title="👑 TOP SULTAN • MIPI STORE",
-        description="Daftar Sultan teratas MIPI STORE!\n\n🥇 **#1 -** ...\n🥈 **#2 -** ...\n🥉 **#3 -** ...",
+        description="**Daftar Sultan Teratas MIPI STORE!**\n\n🥇 **#1 -** ...\n🥈 **#2 -** ...\n🥉 **#3 -** ...\n\n-# *• Terima kasih sudah jadi sultan di MIPI STORE!*",
         color=PINK
     )
-    if TOPSULTAN_BANNER_URL: e.set_image(url=TOPSULTAN_BANNER_URL)
-    e.set_footer(text="MIPI STORE")
+    if TOPSULTAN_BANNER_URL:
+        e.set_image(url=TOPSULTAN_BANNER_URL)
     return e
 
 def make_panel_pricelist_embed():
@@ -373,19 +377,23 @@ async def ticket_slash(i: discord.Interaction):
         await i.followup.send(f"❌ Error: {e}", ephemeral=True)
 bot.tree.add_command(ticket_slash)
 
-# ===== PRICELIST DROPDOWN TEMA 1ST MARKET =====
+# ===== PRICELIST DROPDOWN - TEKS BESAR-KECIL JUGA! =====
 class PricelistSelect(discord.ui.Select):
     def __init__(self):
         d = load_pl()
         options = []
         for k, v in d.items():
             options.append(discord.SelectOption(label=v.get("title", k.upper())[:100], value=k, description="Klik buat liat harga"))
-        super().__init__(placeholder="Pilih Kategori Produk", options=options, custom_id="pl_select_new")
+        super().__init__(placeholder="Pilih Kategori Produk (Robux / Akun / Jasa)", options=options, custom_id="pl_select_new")
     async def callback(self, i: discord.Interaction):
         d = load_pl()[self.values[0]]
-        e = discord.Embed(title=f"{d.get('emoji','🎫')} {d.get('title','')} • MIPI STORE", description=f"{d.get('items','')}", color=DARK)
-        if PRICELIST_BANNER_URL: e.set_image(url=PRICELIST_BANNER_URL)
-        e.set_footer(text="MIPI STORE • Fast & Aman")
+        e = discord.Embed(
+            title=f"{d.get('emoji','🎫')} {d.get('title','')} • MIPI STORE",
+            description=f"{d.get('items','')}\n\n-# *• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.*\n-# *• Fast & Aman • MIPI STORE*",
+            color=DARK
+        )
+        if PRICELIST_BANNER_URL:
+            e.set_image(url=PRICELIST_BANNER_URL)
         await i.response.send_message(embed=e, ephemeral=True)
 class PricelistView(discord.ui.View):
     def __init__(self):
