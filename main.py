@@ -356,14 +356,34 @@ async def ticket_slash(i: discord.Interaction):
         await i.followup.send(f"❌ Error: {e}", ephemeral=True)
 bot.tree.add_command(ticket_slash)
 
-# ===== PRICELIST V2 - DROPDOWN DI DALAM KOTAK! NYAMBUNG! =====
-class PricelistSelectV2(discord.ui.Select):
+# ===== PRICELIST STABIL - EMBED + DROPDOWN DI LUAR TAPI NYAMBUNG! =====
+def make_pricelist_embed():
+    d = load_pl()
+    list_kategori = ""
+    for k, v in d.items():
+        list_kategori += f"• {v.get('emoji','🎫')} {v.get('title',k.upper())}\n"
+    e = discord.Embed(
+        title="🏷️ DAFTAR HARGA ROBUX • MIPI STORE",
+        description=(
+            f"**Silakan pilih kategori produk pada menu dropdown di bawah:**\n"
+            f"{list_kategori}\n"
+            f"-# *• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.*\n"
+            f"-# *• Rincian harga akan muncul secara privat (mode dismiss message).*"
+        ),
+        color=DARK
+    )
+    if PRICELIST_BANNER_URL:
+        e.set_image(url=PRICELIST_BANNER_URL)
+    # NO FOOTER BIAR NYAMBUNG KAYAK 1ST MARKET!
+    return e
+
+class PricelistSelect(discord.ui.Select):
     def __init__(self):
         d = load_pl()
         options = []
         for k, v in d.items():
             options.append(discord.SelectOption(label=v.get("title", k.upper())[:100], value=k, description="Klik buat liat harga"))
-        super().__init__(placeholder="Pilih Kategori Produk (Robux / Akun / Jasa)", options=options, custom_id="pl_select_v2")
+        super().__init__(placeholder="Pilih Kategori Produk (Robux / Akun / Jasa)", options=options, custom_id="pl_select_new")
     async def callback(self, i: discord.Interaction):
         d = load_pl()[self.values[0]]
         e = discord.Embed(
@@ -375,40 +395,31 @@ class PricelistSelectV2(discord.ui.Select):
             e.set_image(url=PRICELIST_BANNER_URL)
         await i.response.send_message(embed=e, ephemeral=True)
 
-def make_pricelist_layout():
-    d = load_pl()
-    list_kategori = ""
-    for k, v in d.items():
-        list_kategori += f"• {v.get('emoji','🎫')} {v.get('title',k.upper())}\n"
-    # Text atas - GEDE, SEDANG, KECIL kayak 1st Market!
-    text = (
-        f"# 🏷️ DAFTAR HARGA ROBUX • MIPI STORE\n"
-        f"**Silakan pilih kategori produk pada menu dropdown di bawah:**\n"
-        f"{list_kategori}\n"
-        f"-# *• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.*\n"
-        f"-# *• Rincian harga akan muncul secara privat (mode dismiss message).*"
-    )
-    layout = discord.ui.LayoutView()
-    container = discord.ui.Container(accent_colour=DARK)
-    container.add_item(discord.ui.TextDisplay(text))
-    # Banner di tengah - nyambung!
-    if PRICELIST_BANNER_URL:
-        container.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(media=PRICELIST_BANNER_URL)))
-    container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
-    # Dropdown DI DALAM container - INI KUNCINYA! Bukan di luar lagi!
-    container.add_item(discord.ui.ActionRow(PricelistSelectV2()))
-    layout.add_item(container)
-    return layout
+class PricelistView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+        self.add_item(PricelistSelect())
 
 @bot.command(name="pricelist", aliases=["priclist", "pricelistt", "pl"])
 async def pricelist_prefix(ctx):
-    await ctx.send(view=make_pricelist_layout())
+    await ctx.send(embed=make_pricelist_embed(), view=PricelistView())
     try: await ctx.message.delete()
     except: pass
+
 @app_commands.command(name="pricelist", description="Lihat Pricelist MIPI STORE")
 async def pricelist_slash(i: discord.Interaction):
-    await i.response.defer(ephemeral=False)
-    await i.followup.send(view=make_pricelist_layout())
+    # FIX: GAK PAKE DEFER BIAR GAK STUCK THINKING!
+    try:
+        await i.response.send_message(embed=make_pricelist_embed(), view=PricelistView())
+    except Exception as e:
+        print(f"PRICELIST ERROR: {e}")
+        try:
+            if not i.response.is_done():
+                await i.response.send_message(embed=make_pricelist_embed(), view=PricelistView())
+            else:
+                await i.followup.send(embed=make_pricelist_embed(), view=PricelistView())
+        except Exception as e2:
+            print(f"PRICELIST FALLBACK ERROR: {e2}")
 bot.tree.add_command(pricelist_slash)
 
 class EditHargaModal(discord.ui.Modal, title="✏️ Edit Harga"):
@@ -530,6 +541,7 @@ async def on_ready():
     bot.add_view(TicketControlView())
     bot.add_view(PanelPricelistView())
     bot.add_view(PanelEmojiView())
+    bot.add_view(PricelistView())
     print(f"✅ Bot online sebagai {bot.user}")
     try:
         synced = await bot.tree.sync()
