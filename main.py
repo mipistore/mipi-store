@@ -15,13 +15,11 @@ intents.members = True
 intents.guilds = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
-# ===== SETTING MIPI STORE =====
 ADMIN_IDS = [123456789012345678]
 LOG_CHANNEL_ID = 1577221997166067754
 VOUCH_CHANNEL_ID = 1561769924085686384
 REPUTATION_CHANNEL_ID = 1577220129840955422
 
-# ===== BANNER MIPI STORE =====
 BANNER_MIPI = "https://raw.githubusercontent.com/mipistore/mipi-music-bot/main/IMG_7920.jpeg"
 PRICELIST_BANNER_URL = BANNER_MIPI
 VOUCH_BANNER_URL = BANNER_MIPI
@@ -44,13 +42,12 @@ VOUCH_FILE = "vouch_counter.json"
 REPUTATION_FILE = "reputation_counter.json"
 EMOJI_FILE = "emoji_config.json"
 
-# ===== 🛡️ SISTEM ANTI ERROR - MIPI STORE =====
+# ===== 🛡️ SISTEM ANTI ERROR =====
 def log_error(tag, e):
     print(f"❌ [{tag}] ERROR: {e}")
     traceback.print_exc()
 
 async def safe_send_interaction(i: discord.Interaction, **kwargs):
-    """Kirim balasan slash, anti did not respond!"""
     try:
         if not i.response.is_done():
             await i.response.send_message(**kwargs)
@@ -61,53 +58,33 @@ async def safe_send_interaction(i: discord.Interaction, **kwargs):
     except Exception as e:
         log_error("SAFE_SEND_INTERACTION", e)
         try:
-            await i.followup.send("❌ Bot error, coba lagi ya! Kalo masih error, tag admin!", ephemeral=True)
+            await i.followup.send("❌ Bot error, coba lagi ya!", ephemeral=True)
         except:
             pass
         return False
 
-async def safe_send_channel(channel, **kwargs):
-    """Kirim ke channel, anti crash!"""
-    try:
-        await channel.send(**kwargs)
-        return True
-    except Exception as e:
-        log_error("SAFE_SEND_CHANNEL", e)
-        return False
-
 async def safe_delete_message(msg):
-    try:
-        await msg.delete()
-    except:
-        pass
+    try: await msg.delete()
+    except: pass
 
 @bot.event
 async def on_command_error(ctx, error):
-    # Biar prefix command gak crash kalo error!
     if isinstance(error, commands.CommandNotFound):
         return
-    if isinstance(error, commands.MissingPermissions):
-        try: await ctx.send("❌ Lu gak ada izin!", delete_after=5)
-        except: pass
-        return
     log_error(f"PREFIX {ctx.command}", error)
-    try:
-        await ctx.send("❌ Ada error, coba lagi ya! Udah gue catet errornya!", delete_after=10)
-    except:
-        pass
+    try: await ctx.send("❌ Ada error, coba lagi ya!", delete_after=10)
+    except: pass
 
 @bot.event
 async def on_app_command_error(i: discord.Interaction, error):
     log_error(f"SLASH {i.command.name if i.command else 'unknown'}", error)
     try:
         if not i.response.is_done():
-            await i.response.send_message("❌ Ada error, coba lagi ya! Udah gue catet errornya!", ephemeral=True)
+            await i.response.send_message("❌ Ada error, coba lagi ya!", ephemeral=True)
         else:
             await i.followup.send("❌ Ada error, coba lagi ya!", ephemeral=True)
-    except:
-        pass
+    except: pass
 
-# ===== EMOJI SYSTEM =====
 EMOJI_DEFAULT = {
     "ticket": "🎫", "ticket_open": "🎫", "close": "🔒", "claim": "🛡️", "done": "✅",
     "pricelist": "🏷️", "vouch": "📌", "vouch_star": "⭐", "reputation": "⭐",
@@ -120,8 +97,7 @@ def load_emoji():
         for k, v in EMOJI_DEFAULT.items():
             if k not in d: d[k] = v
         return d
-    except Exception as e:
-        log_error("LOAD_EMOJI", e)
+    except:
         try: json.dump(EMOJI_DEFAULT, open(EMOJI_FILE,"w"), indent=2)
         except: pass
         return EMOJI_DEFAULT
@@ -132,30 +108,32 @@ def E(key):
     try: return load_emoji().get(key, EMOJI_DEFAULT.get(key, "✨"))
     except: return "✨"
 
-# ===== PRICELIST MIPI STORE - 11 KATEGORI =====
 PRICELIST_DEFAULT = {
-    "vilog": {"title": "Robux Vilog", "emoji": "🎫", "items": "• 100 Robux - Rp 18.500\n• 200 Robux - Rp 35.000\n• 300 Robux - Rp 51.000\n• 400 Robux - Rp 68.000\n• 500 Robux - Rp 80.000\n• 600 Robux - Rp 97.000\n• 700 Robux - Rp 114.000\n• 800 Robux - Rp 132.000\n• 900 Robux - Rp 151.000\n• 1000 Robux - Rp 160.000\n• 1500 Robux - Rp 245.000\n• 2000 Robux - Rp 310.000\n• 5000 Robux - Rp 775.000\n• 10000 Robux - Rp 1.500.000"},
-    "send": {"title": "Robux Send", "emoji": "🎫", "items": "• 100 Robux - Rp 15.500\n• 200 Robux - Rp 31.000\n• 300 Robux - Rp 46.500\n• 400 Robux - Rp 62.000\n• 500 Robux - Rp 73.000\n• 600 Robux - Rp 88.000\n• 700 Robux - Rp 108.000\n• 800 Robux - Rp 118.000\n• 900 Robux - Rp 133.000\n• 1000 Robux - Rp 145.000\n• 1500 Robux - Rp 218.000\n• 2000 Robux - Rp 290.000\n• 5000 Robux - Rp 725.000\n• 10000 Robux - Rp 1.450.000"},
-    "payout": {"title": "Robux Payout", "emoji": "🎫", "items": "• 500 Robux - Rp 67.500\n• 1000 Robux - Rp 135.000\n• 1500 Robux - Rp 202.500\n• 2000 Robux - Rp 270.000\n• 5000 Robux - Rp 675.000\n• 10000 Robux - Rp 1.350.000\n• Min Order 500 | Rate 135"},
-    "serverboost": {"title": "Server Boost", "emoji": "🚀", "items": "• [1 BULAN]\n• 2x Boost - Rp 25.000\n• 4x Boost - Rp 40.000\n• 6x Boost - Rp 55.000\n• 14x Boost - Rp 120.000\n• [3 BULAN]\n• 2x Boost - Rp 35.000\n• 4x Boost - Rp 60.000\n• 6x Boost - Rp 85.000\n• 14x Boost - Rp 165.000\n• 20x Boost - Rp 200.000"},
-    "nitro": {"title": "Nitro Boost - Via Login", "emoji": "💎", "items": "• Nitro Boost 1 Bulan - HABIS (Harga Asli Rp 20.000)\n• Nitro Boost 3 Bulan - Rp 35.000"},
-    "robloxplus": {"title": "Roblox Plus", "emoji": "➕", "items": "• Roblox Plus - Chat Admin Untuk Harga\n• Fast & Aman"},
-    "offsale": {"title": "Item Offsale", "emoji": "🔥", "items": "• [BEST SELLER]\n• Evil Clown Mask - Rp 130.000\n• Delinquent Demon - Rp 230.000\n• Doggy Backpack - Rp 75.000\n• Flaming Hot Chip Head - Rp 105.000\n• Sparkling Robux Shades - Rp 80.000\n• [CATALOG]\n• Knife Crown - Rp 45.000\n• Mardi Gras Steampunk Mask - Rp 70.000\n• Cyberpunk Wolf Hat - Rp 120.000\n• Hungry Orca - Rp 40.000\n• Raven Hunter Hood - Rp 50.000\n• Void Sheep Shoulder Pet - Rp 30.000\n• Clutch Missile Launcher - Rp 45.000\n• Arsenal Bundle - Rp 160.000\n• Freaky Ply Face - Rp 25.000\n• Virtual Nomad Bundle - Rp 30.000\n• World Zero Void Sheep Bundle - Rp 75.000\n• Tech Head Hat - Rp 150.000\n• Futuristic Mech Sled - Rp 70.000\n• Tiki Shoulder Buddy - Rp 125.000\n• Irradiated Sea Monster Hood - Rp 170.000\n• Plasma Wings - Rp 370.000\n• Horus Wings - Rp 420.000\n• Quartz Bird - Rp 430.000\n• Exclusive Bananadier Skin - Rp 450.000\n• Ravenous Witch Hat - Rp 820.000\n• [PREMIUM]\n• Snow Covered Ice Wings - Rp 650.000\n• Blue Steel Mohawk Helmet - Rp 630.000\n• Anubis Headdress - Rp 630.000\n• Lion Sallet - Rp 635.000\n• The Horse Fair Horse - Rp 630.000\n• Coconut Pauldrons - Rp 950.000\n• Hovering UFO - Rp 1.100.000\n• Peanut Butter and Jelly Hat - Rp 1.650.000\n• Bubbler Headphones - Rp 3.500.000"},
-    "limited": {"title": "Item Limited 8-BIT", "emoji": "🎮", "items": "• Royal Crown - Rp 2.300.000\n• Hp Bar - Rp 850.000\n• Tabby Cat - Rp 750.000\n• Extra - Rp 700.000\n• Coin - Rp 700.000\n• ALL ITEM CLEAN, BERGARANSI - READY"},
-    "jasabot": {"title": "Jasa Buat Bot", "emoji": "🤖", "items": "• SIMPLE - Rp 25.000\n• MEDIUM - Rp 50.000\n• FULL - Rp 100.000\n• PREMIUM - Rp 150.000\n• SULTAN - Rp 250.000\n• GOD - Rp 500.000"},
-    "jasasetup": {"title": "Jasa Setup DC", "emoji": "⚙️", "items": "• SIMPLE - Rp 25.000\n• MEDIUM - Rp 50.000\n• FULL - Rp 100.000\n• PREMIUM - Rp 150.000\n• SULTAN - Rp 250.000"},
-    "perbaikidc": {"title": "Perbaiki DC Dan Tambah Sistem", "emoji": "🛠️", "items": "• [PERBAIKI]\n• Perbaiki Biasa - Rp 15.000\n• Perbaiki Susah - Rp 50.000\n• [TAMBAH SISTEM]\n• Tambah Simple - Rp 15.000\n• Tambah Sedang - Rp 30.000\n• Tambah Banyak - Rp 50.000"},
+    "vilog": {"title": "Robux Vilog", "emoji": "📁", "items": "• 100 Robux - Rp 18.500\n• 200 Robux - Rp 35.000\n• 300 Robux - Rp 51.000\n• 400 Robux - Rp 68.000\n• 500 Robux - Rp 80.000\n• 600 Robux - Rp 97.000\n• 700 Robux - Rp 114.000\n• 800 Robux - Rp 132.000\n• 900 Robux - Rp 151.000\n• 1000 Robux - Rp 160.000\n• 1500 Robux - Rp 245.000\n• 2000 Robux - Rp 310.000\n• 5000 Robux - Rp 775.000\n• 10000 Robux - Rp 1.500.000"},
+    "send": {"title": "Robux Send", "emoji": "📁", "items": "• 100 Robux - Rp 15.500\n• 200 Robux - Rp 31.000\n• 300 Robux - Rp 46.500\n• 400 Robux - Rp 62.000\n• 500 Robux - Rp 73.000\n• 600 Robux - Rp 88.000\n• 700 Robux - Rp 108.000\n• 800 Robux - Rp 118.000\n• 900 Robux - Rp 133.000\n• 1000 Robux - Rp 145.000\n• 1500 Robux - Rp 218.000\n• 2000 Robux - Rp 290.000\n• 5000 Robux - Rp 725.000\n• 10000 Robux - Rp 1.450.000"},
+    "payout": {"title": "Robux Payout", "emoji": "📁", "items": "• 500 Robux - Rp 67.500\n• 1000 Robux - Rp 135.000\n• 1500 Robux - Rp 202.500\n• 2000 Robux - Rp 270.000\n• 5000 Robux - Rp 675.000\n• 10000 Robux - Rp 1.350.000\n• Min Order 500 | Rate 135"},
+    "serverboost": {"title": "Server Boost", "emoji": "📁", "items": "• [1 BULAN]\n• 2x Boost - Rp 25.000\n• 4x Boost - Rp 40.000\n• 6x Boost - Rp 55.000\n• 14x Boost - Rp 120.000\n• [3 BULAN]\n• 2x Boost - Rp 35.000\n• 4x Boost - Rp 60.000\n• 6x Boost - Rp 85.000\n• 14x Boost - Rp 165.000\n• 20x Boost - Rp 200.000"},
+    "nitro": {"title": "Nitro Boost - Via Login", "emoji": "📁", "items": "• Nitro Boost 1 Bulan - HABIS (Harga Asli Rp 20.000)\n• Nitro Boost 3 Bulan - Rp 35.000"},
+    "robloxplus": {"title": "Roblox Plus", "emoji": "📁", "items": "• Roblox Plus - Chat Admin Untuk Harga\n• Fast & Aman"},
+    "offsale": {"title": "Item Offsale", "emoji": "📁", "items": "• [BEST SELLER]\n• Evil Clown Mask - Rp 130.000\n• Delinquent Demon - Rp 230.000\n• Doggy Backpack - Rp 75.000\n• Flaming Hot Chip Head - Rp 105.000\n• Sparkling Robux Shades - Rp 80.000\n• [CATALOG]\n• Knife Crown - Rp 45.000\n• Mardi Gras Steampunk Mask - Rp 70.000\n• Cyberpunk Wolf Hat - Rp 120.000\n• Hungry Orca - Rp 40.000\n• Raven Hunter Hood - Rp 50.000\n• Void Sheep Shoulder Pet - Rp 30.000\n• Clutch Missile Launcher - Rp 45.000\n• Arsenal Bundle - Rp 160.000\n• Freaky Ply Face - Rp 25.000\n• Virtual Nomad Bundle - Rp 30.000\n• World Zero Void Sheep Bundle - Rp 75.000\n• Tech Head Hat - Rp 150.000\n• Futuristic Mech Sled - Rp 70.000\n• Tiki Shoulder Buddy - Rp 125.000\n• Irradiated Sea Monster Hood - Rp 170.000\n• Plasma Wings - Rp 370.000\n• Horus Wings - Rp 420.000\n• Quartz Bird - Rp 430.000\n• Exclusive Bananadier Skin - Rp 450.000\n• Ravenous Witch Hat - Rp 820.000\n• [PREMIUM]\n• Snow Covered Ice Wings - Rp 650.000\n• Blue Steel Mohawk Helmet - Rp 630.000\n• Anubis Headdress - Rp 630.000\n• Lion Sallet - Rp 635.000\n• The Horse Fair Horse - Rp 630.000\n• Coconut Pauldrons - Rp 950.000\n• Hovering UFO - Rp 1.100.000\n• Peanut Butter and Jelly Hat - Rp 1.650.000\n• Bubbler Headphones - Rp 3.500.000"},
+    "limited": {"title": "Item Limited 8-BIT", "emoji": "📁", "items": "• Royal Crown - Rp 2.300.000\n• Hp Bar - Rp 850.000\n• Tabby Cat - Rp 750.000\n• Extra - Rp 700.000\n• Coin - Rp 700.000\n• ALL ITEM CLEAN, BERGARANSI - READY"},
+    "jasabot": {"title": "Jasa Buat Bot", "emoji": "📁", "items": "• SIMPLE - Rp 25.000\n• MEDIUM - Rp 50.000\n• FULL - Rp 100.000\n• PREMIUM - Rp 150.000\n• SULTAN - Rp 250.000\n• GOD - Rp 500.000"},
+    "jasasetup": {"title": "Jasa Setup DC", "emoji": "📁", "items": "• SIMPLE - Rp 25.000\n• MEDIUM - Rp 50.000\n• FULL - Rp 100.000\n• PREMIUM - Rp 150.000\n• SULTAN - Rp 250.000"},
+    "perbaikidc": {"title": "Perbaiki DC Dan Tambah Sistem", "emoji": "📁", "items": "• [PERBAIKI]\n• Perbaiki Biasa - Rp 15.000\n• Perbaiki Susah - Rp 50.000\n• [TAMBAH SISTEM]\n• Tambah Simple - Rp 15.000\n• Tambah Sedang - Rp 30.000\n• Tambah Banyak - Rp 50.000"},
 }
 
 def load_pl():
     try:
         d = json.load(open(PL_FILE))
-        if not isinstance(d, dict) or len(d) == 0:
-            raise ValueError("pricelist kosong")
+        old_keys = {"via_username", "via_login", "via_komunitas", "plus", "gig", "gamepass", "akun"}
+        if not isinstance(d, dict) or len(d) == 0 or any(k in d for k in old_keys):
+            print("🔄 Deteksi pricelist lama! Auto-reset!")
+            json.dump(PRICELIST_DEFAULT, open(PL_FILE, "w"), indent=2)
+            return PRICELIST_DEFAULT
         fixed = {}
         for k, v in d.items():
             if not isinstance(v, dict): continue
-            fixed[k] = {"title": v.get("title") or k.upper(), "emoji": v.get("emoji") or "🎫", "items": v.get("items") or "• Barang baru - Rp 0"}
+            fixed[k] = {"title": v.get("title") or k.upper(), "emoji": v.get("emoji") or "📁", "items": v.get("items") or "• Barang baru - Rp 0"}
         return fixed
     except Exception as e:
         log_error("LOAD_PL", e)
@@ -176,11 +154,9 @@ def load_counter():
     except: return 0
 def save_counter(n):
     try: json.dump({"count": n}, open(TICKET_FILE,"w"))
-    except Exception as e: log_error("SAVE_TICKET_COUNTER", e)
+    except: pass
 def get_next_ticket_number():
-    try:
-        n = load_counter() + 1; save_counter(n); return n
-    except: return 1
+    n = load_counter() + 1; save_counter(n); return n
 def load_vouch_counter():
     try: return json.load(open(VOUCH_FILE))["count"]
     except: return 0
@@ -251,7 +227,6 @@ async def reset_pl_cmd(ctx):
         await ctx.send("✅ Pricelist udah di reset!")
     except Exception as e:
         log_error("RESET_PL", e)
-        await ctx.send("❌ Gagal reset!", delete_after=5)
 
 @bot.command(name="topsultan")
 async def topsultan_prefix(ctx):
@@ -276,9 +251,7 @@ async def vouch_prefix(ctx, user: discord.Member = None, produk: str = "Payout (
             await vouch_ch.send(embed=e)
             await ctx.send(f"✅ Vouch untuk {user.mention} berhasil di kirim ke {vouch_ch.mention}!")
         else: await ctx.send(embed=e)
-    except Exception as e:
-        log_error("VOUCH_PREFIX", e)
-        await ctx.send("❌ Error vouch!", delete_after=5)
+    except Exception as e: log_error("VOUCH_PREFIX", e)
 
 @app_commands.command(name="vouch", description="Buat Vouch Manual (Admin)")
 @app_commands.describe(user="Tag pembeli", produk="Contoh: Payout (20Kx)", rating="Rating 1-5", ulasan="Ulasan buyer")
@@ -478,7 +451,7 @@ async def ticket_slash(i: discord.Interaction):
         await safe_send_interaction(i, content="❌ Error ticket!", ephemeral=True)
 bot.tree.add_command(ticket_slash)
 
-# ===== PRICELIST - DROPDOWN DI DALAM! + ANTI ERROR! =====
+# ===== PRICELIST - DI DALAM 100% - TANPA LIST, TANPA SEPARATOR! =====
 class PricelistSelect(discord.ui.Select):
     def __init__(self):
         d = load_pl()
@@ -489,7 +462,7 @@ class PricelistSelect(discord.ui.Select):
     async def callback(self, i: discord.Interaction):
         try:
             d = load_pl()[self.values[0]]
-            e = discord.Embed(title=f"{d.get('emoji','🎫')} {d.get('title','')} • MIPI STORE", description=f"{d.get('items','')}\n\n-# *• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.*\n-# *• Fast & Aman • MIPI STORE*", color=DARK)
+            e = discord.Embed(title=f"{d.get('emoji','📁')} {d.get('title','')} • MIPI STORE", description=f"{d.get('items','')}\n\n-# *• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.*\n-# *• Fast & Aman • MIPI STORE*", color=DARK)
             if PRICELIST_BANNER_URL: e.set_image(url=PRICELIST_BANNER_URL)
             await i.response.send_message(embed=e, ephemeral=True)
         except Exception as e:
@@ -497,14 +470,11 @@ class PricelistSelect(discord.ui.Select):
             await safe_send_interaction(i, content="❌ Gagal liat harga, coba lagi!", ephemeral=True)
 
 def make_pricelist_layout():
-    d = load_pl()
-    list_kategori = ""
-    for k, v in d.items():
-        list_kategori += f"• {v.get('emoji','🎫')} {v.get('title',k.upper())}\n"
+    # PERSIS 1ST MARKET: Judul + Teks + Banner + Dropdown, SEMUA DI DALAM 1 CONTAINER!
+    # GAK ADA list_kategori, GAK ADA Separator!
     text = (
         f"# 🏷️ DAFTAR HARGA ROBUX • MIPI STORE\n"
         f"**Silakan pilih kategori produk pada menu dropdown di bawah:**\n"
-        f"{list_kategori}\n"
         f"-# *• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.*\n"
         f"-# *• Rincian harga akan muncul secara privat (mode dismiss message).*"
     )
@@ -513,17 +483,13 @@ def make_pricelist_layout():
     container.add_item(discord.ui.TextDisplay(text))
     if PRICELIST_BANNER_URL:
         container.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(media=PRICELIST_BANNER_URL)))
-    container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
+    # KUNCI: Dropdown langsung masuk ke DALAM Container, tanpa Separator!
     container.add_item(discord.ui.ActionRow(PricelistSelect()))
     layout.add_item(container)
     return layout
 
 def make_pricelist_embed_fallback():
-    d = load_pl()
-    list_kategori = ""
-    for k, v in d.items():
-        list_kategori += f"• {v.get('emoji','🎫')} {v.get('title',k.upper())}\n"
-    e = discord.Embed(title="🏷️ DAFTAR HARGA ROBUX • MIPI STORE", description=f"**Silakan pilih kategori produk pada menu dropdown di bawah:**\n{list_kategori}\n-# *• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.*\n-# *• Rincian harga akan muncul secara privat (mode dismiss message).*", color=DARK)
+    e = discord.Embed(title="🏷️ DAFTAR HARGA ROBUX • MIPI STORE", description="**Silakan pilih kategori produk pada menu dropdown di bawah:**\n-# *• Harga sewaktu-waktu dapat berubah mengikuti rate pasar.*\n-# *• Rincian harga akan muncul secara privat (mode dismiss message).*", color=DARK)
     if PRICELIST_BANNER_URL: e.set_image(url=PRICELIST_BANNER_URL)
     return e
 
@@ -724,7 +690,6 @@ async def on_ready():
             log_error("SYNC", e)
     except Exception as e: log_error("ON_READY", e)
 
-# ===== ANTI CRASH TOTAL - Kalo bot mati, langsung ketauan! =====
 if __name__ == "__main__":
     try:
         if not TOKEN:
