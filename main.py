@@ -72,10 +72,25 @@ PRICELIST_DEFAULT = {
     "topup": {"title": "TOP UP GAME LAIN", "emoji": "💳", "items": "• Free Fire 70 DM - Rp 10.000\n• Free Fire 140 DM - Rp 20.000\n• ML 86 Diamond - Rp 20.000\n• ML 172 Diamond - Rp 40.000\n• PUBG 60 UC - Rp 15.000\n• Valorant 475 VP - Rp 45.000"},
     "jasa": {"title": "JASA / JOKI", "emoji": "🛠️", "items": "• Joki Blox Fruits - Rp 15.000 / Level\n• Joki Pet Sim 99 - Rp 20.000 / Jam\n• Jasa Bangun Map - Rp 50.000+\n• Jasa Script - Rp 100.000+\n• Jasa GFX - Rp 25.000 / Pcs"},
 }
+
+# ===== LOAD PRICELIST - ANTI RUSAK! UDAH DI FIX 'title'! =====
 def load_pl():
-    try: return json.load(open(PL_FILE))
+    try:
+        d = json.load(open(PL_FILE))
+        fixed = {}
+        for k, v in d.items():
+            if not isinstance(v, dict):
+                continue
+            # PAKE .get BIAR GAK ERROR 'title' LAGI!
+            title = v.get("title") or v.get("judul") or k.upper()
+            emoji = v.get("emoji") or "🏷️"
+            items = v.get("items") or v.get("harga") or "• Barang baru - Rp 0"
+            fixed[k] = {"title": title, "emoji": emoji, "items": items}
+        if fixed != d:
+            json.dump(fixed, open(PL_FILE, "w"), indent=2)
+        return fixed
     except:
-        json.dump(PRICELIST_DEFAULT, open(PL_FILE,"w"), indent=2)
+        json.dump(PRICELIST_DEFAULT, open(PL_FILE, "w"), indent=2)
         return PRICELIST_DEFAULT
 def save_pl(d): json.dump(d, open(PL_FILE,"w"), indent=2)
 if not os.path.exists(PL_FILE): json.dump(PRICELIST_DEFAULT, open(PL_FILE,"w"))
@@ -130,7 +145,10 @@ def make_pricelist_embed():
         color=DARK
     )
     for k, v in d.items():
-        e.add_field(name=f"{v.get('emoji','•')} {v['title']}", value=f"{v['items']}\n━━━━━━━━━━━━━━━━━━", inline=False)
+        title = v.get("title", k.upper())
+        emoji = v.get("emoji", "🏷️")
+        items = v.get("items", "• Barang baru - Rp 0")
+        e.add_field(name=f"{emoji} {title}", value=f"{items}\n━━━━━━━━━━━━━━━━━━", inline=False)
     e.add_field(name="💳 PEMBAYARAN", value="• QRIS (All E-Wallet)\n• Dana / OVO / GoPay\n• Bank Transfer", inline=True)
     e.add_field(name="⚡ INFO", value="• Stock: Ready ✅\n• Proses: 1-10 Menit\n• Garansi: Full ✅", inline=True)
     e.set_footer(text="MIPI STORE • Fast & Aman • Klik Order di bawah!")
@@ -353,18 +371,23 @@ async def ticket_slash(i: discord.Interaction):
         await i.followup.send(f"❌ Error: {e}", ephemeral=True)
 bot.tree.add_command(ticket_slash)
 
-# ===== PRICELIST - ADA ! SAMA / - UDAH DI FIX DEFER! =====
+# ===== PRICELIST - ADA ! SAMA / - UDAH DI FIX 'title' + DEFER! =====
 class PricelistSelect(discord.ui.Select):
     def __init__(self):
         d = load_pl()
         options = []
         for k, v in d.items():
-            first = v["items"].split("\n")[0].replace("• ", "") if v["items"] else "Lihat harga"
-            options.append(discord.SelectOption(label=v["title"][:100], value=k, description=first[:100]))
+            title = v.get("title", k.upper())
+            items = v.get("items", "")
+            first = items.split("\n")[0].replace("• ", "") if items else "Lihat harga"
+            options.append(discord.SelectOption(label=title[:100], value=k, description=first[:100]))
         super().__init__(placeholder="🎫 Pilih Kategori Produk...", options=options, custom_id="pl_select_new")
     async def callback(self, i: discord.Interaction):
         d = load_pl()[self.values[0]]
-        e = discord.Embed(title=f"{d.get('emoji','')} {d['title']} • MIPI\nSTORE", description=("━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" f"{d['items']}\n\n" "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" "🔹 *Order via Ticket ya!*\n" "🔹 *Fast & Aman, 100% Terpercaya!*"), color=DARK)
+        title = d.get("title", self.values[0].upper())
+        emoji = d.get("emoji", "🏷️")
+        items = d.get("items", "• Barang baru - Rp 0")
+        e = discord.Embed(title=f"{emoji} {title} • MIPI\nSTORE", description=("━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" f"{items}\n\n" "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" "🔹 *Order via Ticket ya!*\n" "🔹 *Fast & Aman, 100% Terpercaya!*"), color=DARK)
         e.set_footer(text="MIPI STORE • Fast & Aman")
         await i.response.send_message(embed=e, ephemeral=True)
 
@@ -378,7 +401,10 @@ class PricelistView(discord.ui.View):
 
 @bot.command(name="pricelist", aliases=["priclist", "pricelistt", "pl"])
 async def pricelist_prefix(ctx):
-    await ctx.send(embed=make_pricelist_embed(), view=PricelistView())
+    try:
+        await ctx.send(embed=make_pricelist_embed(), view=PricelistView())
+    except Exception as e:
+        await ctx.send(f"❌ Error pricelist: {e}")
     try: await ctx.message.delete()
     except: pass
 
@@ -399,7 +425,7 @@ class EditHargaModal(discord.ui.Modal, title="✏️ Edit Harga"):
     async def on_submit(self, i):
         d = load_pl(); k = self.kategori.value.lower()
         if k in d:
-            lines = d[k]["items"].split("\n")
+            lines = d[k].get("items", "").split("\n")
             new = [f"• {self.nama.value} - {self.harga.value}" if self.nama.value.lower() in l.lower() else l for l in lines]
             d[k]["items"] = "\n".join(new); save_pl(d)
             await i.response.send_message(f"✅ {self.nama.value} di {k} jadi {self.harga.value}!", ephemeral=True)
@@ -411,7 +437,7 @@ class TambahJualanModal(discord.ui.Modal, title="➕ Tambah Jualan"):
     async def on_submit(self, i):
         d = load_pl(); k = self.kategori.value.lower()
         if k in d:
-            d[k]["items"] += f"\n• {self.nama.value} - {self.harga.value}"; save_pl(d)
+            d[k]["items"] = d[k].get("items", "") + f"\n• {self.nama.value} - {self.harga.value}"; save_pl(d)
             await i.response.send_message(f"✅ Berhasil tambah {self.nama.value} - {self.harga.value} ke {k}!", ephemeral=True)
 class TambahKategoriModal(discord.ui.Modal, title="📁 Tambah Kategori Baru"):
     nama = discord.ui.TextInput(label="Nama Kategori (huruf kecil, tanpa spasi)", placeholder="Contoh: akun", required=True)
