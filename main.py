@@ -15,14 +15,14 @@ intents.guilds = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 # ===== SETTING MIPI STORE =====
-ADMIN_IDS = [123456789012345678]  # GANTI SAMA ID LU! Ketik !id di Discord buat liat ID lu!
+ADMIN_IDS = [123456789012345678]
 LOG_CHANNEL_ID = 1577221997166067754
 VOUCH_CHANNEL_ID = 1561769924085686384
 REPUTATION_CHANNEL_ID = 1577220129840955422
 VOUCH_BANNER_URL = ""
 TICKET_BANNER_URL = ""
 REPUTATION_BANNER_URL = ""
-PRICELIST_BANNER_URL = ""  # ISI LINK BANNER LU DISINI BIAR KAYA 1ST MARKET!
+PRICELIST_BANNER_URL = ""
 
 def is_admin_slash(i: discord.Interaction):
     return i.user.id in ADMIN_IDS or i.user.guild_permissions.administrator
@@ -57,14 +57,19 @@ def load_emoji():
 def save_emoji(d): json.dump(d, open(EMOJI_FILE,"w"), indent=2)
 def E(key): return load_emoji().get(key, EMOJI_DEFAULT.get(key, "✨"))
 
-# ===== PRICELIST PERSIS 1ST MARKET - 6 KATEGORI DOANG, BERSIH! =====
+# ===== PRICELIST MIPI STORE - 11 KATEGORI FINAL - DIKUNCI! NO GIG / NO GAMEPASS / NO AKUN =====
 PRICELIST_DEFAULT = {
-    "gig": {"title": "Robux Gig", "emoji": "🎫", "items": "• 100 Robux - Rp 14.000\n• 200 Robux - Rp 27.000\n• 500 Robux - Rp 65.000\n• 1000 Robux - Rp 128.000\n• 2000 Robux - Rp 250.000"},
-    "vilog": {"title": "Robux Vilog", "emoji": "🎫", "items": "• 100 Robux - Rp 13.000\n• 200 Robux - Rp 25.000\n• 500 Robux - Rp 62.000\n• 1000 Robux - Rp 120.000\n• 2000 Robux - Rp 235.000"},
-    "send": {"title": "Robux Send", "emoji": "🎫", "items": "• 100 Robux - Rp 15.000\n• 200 Robux - Rp 29.000\n• 500 Robux - Rp 70.000\n• 1000 Robux - Rp 135.000\n• 2000 Robux - Rp 265.000"},
-    "payout": {"title": "Robux Payout", "emoji": "🎫", "items": "• 100 Robux - Rp 11.000\n• 200 Robux - Rp 22.000\n• 500 Robux - Rp 55.000\n• 1000 Robux - Rp 110.000\n• 2000 Robux - Rp 218.000"},
-    "gamepass": {"title": "Robux Gamepas", "emoji": "🎫", "items": "• Gamepass Blox Fruits - Rp 35.000\n• Gamepass Pet Sim 99 - Rp 30.000\n• Gamepass Brookhaven - Rp 25.000\n• Gamepass Blade Ball - Rp 28.000"},
-    "akun": {"title": "Account With Robux", "emoji": "🎫", "items": "• Akun Kosong + Email - Rp 10.000\n• Akun 13+ Verif - Rp 18.000\n• Akun Random Robux - Rp 25.000\n• Akun Full Verif + 2FA - Rp 30.000"},
+    "vilog": {"title": "Robux Vilog", "emoji": "🎫", "items": "• 100 Robux - Rp 18.500\n• 200 Robux - Rp 35.000\n• 300 Robux - Rp 51.000\n• 400 Robux - Rp 68.000\n• 500 Robux - Rp 80.000\n• 600 Robux - Rp 97.000\n• 700 Robux - Rp 114.000\n• 800 Robux - Rp 132.000\n• 900 Robux - Rp 151.000\n• 1000 Robux - Rp 160.000\n• 1500 Robux - Rp 245.000\n• 2000 Robux - Rp 310.000\n• 5000 Robux - Rp 775.000\n• 10000 Robux - Rp 1.500.000"},
+    "send": {"title": "Robux Send", "emoji": "🎫", "items": "• 100 Robux - Rp 15.500\n• 200 Robux - Rp 31.000\n• 300 Robux - Rp 46.500\n• 400 Robux - Rp 62.000\n• 500 Robux - Rp 73.000\n• 600 Robux - Rp 88.000\n• 700 Robux - Rp 108.000\n• 800 Robux - Rp 118.000\n• 900 Robux - Rp 133.000\n• 1000 Robux - Rp 145.000\n• 1500 Robux - Rp 218.000\n• 2000 Robux - Rp 290.000\n• 5000 Robux - Rp 725.000\n• 10000 Robux - Rp 1.450.000"},
+    "payout": {"title": "Robux Payout", "emoji": "🎫", "items": "• 500 Robux - Rp 67.500\n• 1000 Robux - Rp 135.000\n• 1500 Robux - Rp 202.500\n• 2000 Robux - Rp 270.000\n• 5000 Robux - Rp 675.000\n• 10000 Robux - Rp 1.350.000\n• Min Order 500 | Rate 135"},
+    "serverboost": {"title": "Server Boost", "emoji": "🚀", "items": "• [1 BULAN]\n• 2x Boost - Rp 25.000\n• 4x Boost - Rp 40.000\n• 6x Boost - Rp 55.000\n• 14x Boost - Rp 120.000\n• [3 BULAN]\n• 2x Boost - Rp 35.000\n• 4x Boost - Rp 60.000\n• 6x Boost - Rp 85.000\n• 14x Boost - Rp 165.000\n• 20x Boost - Rp 200.000"},
+    "nitro": {"title": "Nitro Boost - Via Login", "emoji": "💎", "items": "• Nitro Boost 1 Bulan - - (HABIS | Harga Asli Rp 20.000)\n• Nitro Boost 3 Bulan - Rp 35.000"},
+    "robloxplus": {"title": "Roblox Plus", "emoji": "➕", "items": "• Roblox Plus - Chat Admin Untuk Harga\n• Fast & Aman"},
+    "offsale": {"title": "Item Offsale", "emoji": "🔥", "items": "• [BEST SELLER]\n• Evil Clown Mask - Rp 130.000\n• Delinquent Demon - Rp 230.000\n• Doggy Backpack - Rp 75.000\n• Flaming Hot Chip Head - Rp 105.000\n• Sparkling Robux Shades - Rp 80.000\n• [CATALOG]\n• Knife Crown - Rp 45.000\n• Mardi Gras Steampunk Mask - Rp 70.000\n• Cyberpunk Wolf Hat - Rp 120.000\n• Hungry Orca - Rp 40.000\n• Raven Hunter Hood - Rp 50.000\n• Void Sheep Shoulder Pet - Rp 30.000\n• Clutch Missile Launcher - Rp 45.000\n• Arsenal Bundle - Rp 160.000\n• Freaky Ply Face - Rp 25.000\n• Virtual Nomad Bundle - Rp 30.000\n• World Zero Void Sheep Bundle - Rp 75.000\n• Tech Head Hat - Rp 150.000\n• Futuristic Mech Sled - Rp 70.000\n• Tiki Shoulder Buddy - Rp 125.000\n• Irradiated Sea Monster Hood - Rp 170.000\n• Plasma Wings - Rp 370.000\n• Horus Wings - Rp 420.000\n• Quartz Bird - Rp 430.000\n• Exclusive Bananadier Skin - Rp 450.000\n• Ravenous Witch Hat - Rp 820.000\n• [PREMIUM]\n• Snow Covered Ice Wings - Rp 650.000\n• Blue Steel Mohawk Helmet - Rp 630.000\n• Anubis Headdress - Rp 630.000\n• Lion Sallet - Rp 635.000\n• The Horse Fair Horse - Rp 630.000\n• Coconut Pauldrons - Rp 950.000\n• Hovering UFO - Rp 1.100.000\n• Peanut Butter and Jelly Hat - Rp 1.650.000\n• Bubbler Headphones - Rp 3.500.000"},
+    "limited": {"title": "Item Limited 8-BIT", "emoji": "🎮", "items": "• Royal Crown - Rp 2.300.000\n• Hp Bar - Rp 850.000\n• Tabby Cat - Rp 750.000\n• Extra - Rp 700.000\n• Coin - Rp 700.000\n• ALL ITEM CLEAN, BERGARANSI - READY"},
+    "jasabot": {"title": "Jasa Buat Bot", "emoji": "🤖", "items": "• SIMPLE - Rp 25.000\n• MEDIUM - Rp 50.000\n• FULL - Rp 100.000\n• PREMIUM - Rp 150.000\n• SULTAN - Rp 250.000\n• GOD - Rp 500.000"},
+    "jasasetup": {"title": "Jasa Setup DC", "emoji": "⚙️", "items": "• SIMPLE - Rp 25.000\n• MEDIUM - Rp 50.000\n• FULL - Rp 100.000\n• PREMIUM - Rp 150.000\n• SULTAN - Rp 250.000"},
+    "perbaikidc": {"title": "Perbaiki DC Dan Tambah Sistem", "emoji": "🛠️", "items": "• [PERBAIKI]\n• Perbaiki Biasa - Rp 15.000\n• Perbaiki Susah - Rp 50.000\n• [TAMBAH SISTEM]\n• Tambah Simple - Rp 15.000\n• Tambah Sedang - Rp 30.000\n• Tambah Banyak - Rp 50.000"},
 }
 
 # ===== LOAD PRICELIST - ANTI RUSAK! =====
@@ -125,7 +130,6 @@ def make_reputation_embed(rep_num, buyer_mention, produk, nominal, tanggal_str):
 def make_ticket_panel_embed():
     return discord.Embed(title=f"{E('ticket')} PUSAT TIKET • MIPI\nSTORE", description=("━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" "Tiket ini digunakan khusus untuk melakukan pemesanan produk dan bantuan layanan\n" "transaksi resmi **MIPI STORE**.\n\n" "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" "🔹 *Klik tombol **Buka Tiket** di bawah untuk memulai pesanan Anda.*"), color=DARK)
 
-# ===== PRICELIST PERSIS 1ST MARKET - CUMA LIST KATEGORI, HARGA DI SEMBUNYIIN! =====
 def make_pricelist_embed():
     d = load_pl()
     list_kategori = ""
@@ -154,7 +158,6 @@ def make_panel_pricelist_embed():
 def make_panel_emoji_embed():
     return discord.Embed(title="😍 PANEL EMOJI • MIPI STORE", description="Halo Raf! Mau ganti emoji yang mana?\n\n🎫 **Emoji Ticket**\n🏷️ **Emoji Pricelist**\n📌 **Emoji Vouch**\n⭐ **Emoji Reputation**\n\nTinggal klik tombol di bawah ya! 👇", color=0xff69b4)
 
-# ===== DEBUG =====
 @bot.command(name="ping")
 async def ping_prefix(ctx):
     await ctx.send(f"Pong! Bot nyala ✅ | ID lu: `{ctx.author.id}` | Admin? {is_admin_ctx(ctx)}")
@@ -162,7 +165,6 @@ async def ping_prefix(ctx):
 async def id_prefix(ctx):
     await ctx.send(f"ID lu: `{ctx.author.id}`\nCopy ID ini, paste ke ADMIN_IDS di kode!")
 
-# ===== VOUCH - ADA ! SAMA / =====
 @bot.command(name="vouch")
 async def vouch_prefix(ctx, user: discord.Member = None, produk: str = "Payout (20Kx)", rating: int = 5, *, ulasan: str = "Fast & Aman"):
     if not is_admin_ctx(ctx): return await ctx.send("❌ Admin only!", delete_after=5)
@@ -202,7 +204,6 @@ async def vouch_slash(i: discord.Interaction, user: discord.Member, produk: str 
         await i.followup.send(f"❌ Error: {e}", ephemeral=True)
 bot.tree.add_command(vouch_slash)
 
-# ===== TICKET =====
 class TicketFormModal(discord.ui.Modal, title="Formulir Pemesanan Tiket"):
     jenis = discord.ui.TextInput(label="Jenis Produk", placeholder="Contoh: Netflix 1 Bulan / Nitro Boost", required=True, max_length=100)
     jumlah = discord.ui.TextInput(label="Jumlah Produk", placeholder="1", default="1", required=True, max_length=10)
@@ -347,7 +348,6 @@ async def create_ticket_new(i, jenis, jumlah, catatan):
     await ch.send(content=f"🔔 {i.user.mention} membuka tiket!", embed=e, view=TicketControlView())
     await i.followup.send(f"✅ Tiket kamu dibuat! {ch.mention}", ephemeral=True)
 
-# ===== TICKET - ADA ! SAMA / =====
 @bot.command(name="ticket", aliases=["tiket", "tickett"])
 async def ticket_prefix(ctx):
     await ctx.send(embed=make_ticket_panel_embed(), view=TicketView())
@@ -364,7 +364,6 @@ async def ticket_slash(i: discord.Interaction):
         await i.followup.send(f"❌ Error: {e}", ephemeral=True)
 bot.tree.add_command(ticket_slash)
 
-# ===== PRICELIST PERSIS 1ST MARKET - CUMA DROPDOWN, GAK ADA TOMBOL ORDER! =====
 class PricelistSelect(discord.ui.Select):
     def __init__(self):
         d = load_pl()
@@ -372,7 +371,7 @@ class PricelistSelect(discord.ui.Select):
         for k, v in d.items():
             title = v.get("title", k.upper())
             options.append(discord.SelectOption(label=title[:100], value=k))
-        super().__init__(placeholder="Pilih Kategori Produk (Robux / Akun)", options=options, custom_id="pl_select_new")
+        super().__init__(placeholder="Pilih Kategori Produk", options=options, custom_id="pl_select_new")
     async def callback(self, i: discord.Interaction):
         d = load_pl()[self.values[0]]
         title = d.get("title", self.values[0].upper())
@@ -405,9 +404,8 @@ async def pricelist_slash(i: discord.Interaction):
         await i.followup.send(f"❌ Error pricelist: {e}")
 bot.tree.add_command(pricelist_slash)
 
-# ===== PANEL PRICELIST - ADA ! SAMA / =====
 class EditHargaModal(discord.ui.Modal, title="✏️ Edit Harga"):
-    kategori = discord.ui.TextInput(label="Kategori", placeholder="gig / vilog / send / payout / gamepass / akun", required=True)
+    kategori = discord.ui.TextInput(label="Kategori", placeholder="vilog / send / payout / serverboost / nitro / robloxplus / offsale / limited / jasabot / jasasetup / perbaikidc", required=True)
     nama = discord.ui.TextInput(label="Nama Item", placeholder="Contoh: 100 Robux", required=True)
     harga = discord.ui.TextInput(label="Harga Baru", placeholder="Contoh: Rp 14.000", required=True)
     async def on_submit(self, i):
@@ -419,7 +417,7 @@ class EditHargaModal(discord.ui.Modal, title="✏️ Edit Harga"):
             await i.response.send_message(f"✅ {self.nama.value} di {k} jadi {self.harga.value}!", ephemeral=True)
         else: await i.response.send_message("❌ Kategori gak ketemu!", ephemeral=True)
 class TambahJualanModal(discord.ui.Modal, title="➕ Tambah Jualan"):
-    kategori = discord.ui.TextInput(label="Kategori", placeholder="gig / vilog / send / payout / gamepass / akun", required=True)
+    kategori = discord.ui.TextInput(label="Kategori", placeholder="vilog / send / payout / serverboost / nitro / robloxplus / offsale / limited / jasabot / jasasetup / perbaikidc", required=True)
     nama = discord.ui.TextInput(label="Nama Barang", placeholder="Contoh: 2000 Robux", required=True)
     harga = discord.ui.TextInput(label="Harga", placeholder="Contoh: Rp 260.000", required=True)
     async def on_submit(self, i):
@@ -461,7 +459,6 @@ async def panel_pl_slash(i: discord.Interaction):
         await i.followup.send(f"❌ Error: {e}", ephemeral=True)
 bot.tree.add_command(panel_pl_slash)
 
-# ===== PANEL EMOJI - ADA ! SAMA / =====
 class GantiEmojiSistemModal(discord.ui.Modal, title="😍 Ganti Emoji Sistem"):
     def __init__(self, key: str, label: str):
         super().__init__()
@@ -472,7 +469,7 @@ class GantiEmojiSistemModal(discord.ui.Modal, title="😍 Ganti Emoji Sistem"):
         d = load_emoji(); d[self.key] = self.emoji_input.value.strip(); save_emoji(d)
         await i.response.send_message(f"✅ Emoji {self.key} berhasil diganti jadi {self.emoji_input.value}!", ephemeral=True)
 class GantiEmojiKategoriModal(discord.ui.Modal, title="😍 Ganti Emoji Kategori Pricelist"):
-    kategori = discord.ui.TextInput(label="Kategori", placeholder="gig / vilog / send / payout / gamepass / akun", required=True)
+    kategori = discord.ui.TextInput(label="Kategori", placeholder="vilog / send / payout / serverboost / nitro / robloxplus / offsale / limited / jasabot / jasasetup / perbaikidc", required=True)
     emoji = discord.ui.TextInput(label="Emoji Nitro Baru", placeholder="Paste <:mipi:123456789> disini", required=True)
     async def on_submit(self, i):
         d = load_pl(); k = self.kategori.value.lower()
