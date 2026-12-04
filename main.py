@@ -17,7 +17,15 @@ REPUTATION_CHANNEL_ID = 1577220129840955422
 WELCOME_CHANNEL_ID = 1577133772325781554
 BANNER_MIPI = "https://raw.githubusercontent.com/mipistore/mipi-music-bot/main/IMG_7920.jpeg"
 def is_admin_ctx(ctx):
-    return ctx.author.id in ADMIN_IDS or ctx.author.guild_permissions.administrator
+    user = getattr(ctx, "author", None) or getattr(ctx, "user", None)
+    if user is None:
+        return False
+    if user.id in ADMIN_IDS:
+        return True
+    perms = getattr(user, "guild_permissions", None) or getattr(ctx, "permissions", None)
+    if perms and getattr(perms, "administrator", False):
+        return True
+    return False
 PINK = 0xFF70A6
 BLUE = 0x5865F2
 DARK = 0x2B2D31
@@ -563,9 +571,10 @@ class DoneModal(discord.ui.Modal, title="Pesanan Selesai - Reputation"):
     link_foto = discord.ui.TextInput(label="Link Foto Bukti", placeholder="Paste link foto bukti disini", required=True, max_length=500)
     async def on_submit(self, i):
         try:
+            await i.response.defer(ephemeral=False)
             data = ticket_data.get(i.channel.id)
             if not data:
-                return await i.response.send_message("Data ticket gak ketemu!", ephemeral=True)
+                return await i.followup.send("Data ticket gak ketemu! Ticket mungkin udah kehapus / bot restart.", ephemeral=True)
             raw = self.nominal.value.replace("Rp", "").replace("rp", "").replace(".", "").replace(",", "").replace(" ", "").strip()
             try:
                 nominal_str = f"{int(raw):,}".replace(",", ".")
@@ -574,7 +583,7 @@ class DoneModal(discord.ui.Modal, title="Pesanan Selesai - Reputation"):
             data["rep_produk"] = self.produk.value
             data["rep_nominal"] = nominal_str
             data["rep_link_foto"] = self.link_foto.value.strip()
-            await i.response.send_message(f"Produk: {self.produk.value}\nNominal: {nominal_str}\nLink Foto: Udah di isi!\n\nLangsung kirim reputation + DM review ke buyer ya...", ephemeral=False)
+            await i.followup.send(f"Produk: {self.produk.value}\nNominal: {nominal_str}\nLink Foto: Udah di isi!\n\nLangsung kirim reputation + DM review ke buyer ya...", ephemeral=False)
             await send_reputation_and_close(i.channel, i.user, [], link_foto=data["rep_link_foto"])
         except Exception as e:
             log_error("DONE_MODAL", e)
@@ -683,6 +692,8 @@ class TicketControlView(discord.ui.View):
             data = ticket_data.get(i.channel.id)
             if not data:
                 return await i.response.send_message("Data ticket gak ketemu!", ephemeral=True)
+            if not is_admin_ctx(i):
+                return await i.response.send_message("Admin only!", ephemeral=True)
             await i.response.defer(ephemeral=True)
             await close_ticket_logic(i, data)
         except Exception as e:
@@ -718,6 +729,11 @@ class TicketControlView(discord.ui.View):
             await i.response.send_modal(DoneModal())
         except Exception as e:
             log_error("DONE_BTN", e)
+            try:
+                if not i.response.is_done():
+                    await i.response.send_message(f"Error Done: {e}", ephemeral=True)
+            except:
+                pass
     @discord.ui.button(label="Kirim Payment", style=discord.ButtonStyle.primary, emoji="💳", custom_id="ticket_pay")
     async def pay_btn(self, i, b):
         try:
@@ -808,7 +824,7 @@ class GiveawayView(discord.ui.View):
             await i.response.send_message(f"Kamu join giveaway {g['prize']}! Total: {len(g['joined'])} orang!", ephemeral=True)
         except Exception as e:
             log_error("GIVE_JOIN", e)
-class GiveawayModal(discord.ui.Modal, title="Buat Giveaway"):
+ class GiveawayModal(discord.ui.Modal, title="Buat Giveaway"):
     prize = discord.ui.TextInput(label="Hadiah", placeholder="Contoh: 100 Robux", required=True)
     menit = discord.ui.TextInput(label="Durasi Menit", placeholder="Contoh: 60", default="60", required=True)
     async def on_submit(self, i):
@@ -1622,4 +1638,4 @@ if __name__ == "__main__":
             print("MIPI STORE Bot Starting...")
             bot.run(TOKEN)
     except Exception as e:
-        log_error("BOT_RUN", e)
+        log_error("BOT_RUN", e)           
