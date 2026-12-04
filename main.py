@@ -826,8 +826,8 @@ class GiveawayView(discord.ui.View):
             log_error("GIVE_JOIN", e)
             class GiveawayModal(discord.ui.Modal, title="Buat Giveaway"):
     prize = discord.ui.TextInput(label="Hadiah", placeholder="Contoh: 100 Robux", required=True)
-    menit = discord.ui.TextInput(label="Durasi Menit", placeholder="Contoh: 60", default="60", required=True)
-        async def on_submit(self, i):
+        menit = discord.ui.TextInput(label="Durasi Menit", placeholder="Contoh: 60", default="60", required=True)
+            async def on_submit(self, i):
         try:
             gid = nxt(GIVE_FILE)
             d = jload(GIVE_FILE, {})
