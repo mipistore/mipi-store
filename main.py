@@ -11,9 +11,10 @@ intents.dm_messages = True
 bot = commands.Bot(command_prefix="!", intents=intents, help_command=None)
 ADMIN_IDS = [123456789012345678]
 LOG_CHANNEL_ID = 1577221997166067754
-VOUCH_CHANNEL_ID = 1561769924085686384
+VOUCH_CHANNEL_ID = 1577220207313682434
 REPUTATION_CHANNEL_ID = 1577220129840955422
 WELCOME_CHANNEL_ID = 1577133772325781554
+TICKET_CATEGORY_ID = 1577220968865079338
 BANNER_MIPI = "https://raw.githubusercontent.com/mipistore/mipi-music-bot/main/IMG_7920.jpeg"
 def is_admin_ctx(ctx):
     user = getattr(ctx, "author", None) or getattr(ctx, "user", None)
@@ -259,8 +260,8 @@ def parse_rp(s):
         return 0
 ticket_data = {}
 def make_vouch_embed(num, buyer, produk, rating, ulasan, seller, tid):
-    stars = E("vouch_star") * max(1, min(5, rating))
-    e = discord.Embed(title=f"{E('vouch')} VOUCH {num} - {CFG('shop_name')}", description=f"{E('buyer')} Pelanggan: {buyer}\n{E('produk')} Produk: {produk}\n{E('vouch_star')} Rating: {stars} ({rating} / 5)\n{E('thanks')} Ulasan: {ulasan}\n{E('claim')} Seller: {seller}\n{E('testi')} ID Tiket: {tid}", color=PINK)
+    stars = "⭐" * max(1, min(5, rating))
+    e = discord.Embed(title=f"🧾 Vouch #{num}", description=f"━━━━━━━━━━━━━━━━━━━━\n\n👤 Pelanggan: {buyer}\n➕ Layanan Produk: {produk}\n⭐ Ratting: {stars} ( {rating} / 5 )\n🌟 Ulasan: {ulasan}\n🛡️ Seller / Staff: {seller}\n🎫 ID Tiket: {tid}\n\n━━━━━━━━━━━━━━━━━━━━", color=PINK)
     if CFG("banner"):
         e.set_image(url=CFG("banner"))
     e.set_footer(text=f"{CFG('shop_name')} - Terima Kasih Sudah Percaya!")
@@ -483,7 +484,7 @@ class ReviewUlasanModal(discord.ui.Modal, title="Kasih Ulasan Yuk!"):
     async def on_submit(self, i):
         try:
             num = nxt(VOUCH_FILE)
-            e = make_vouch_embed(num, i.user.mention, self.produk, self.rating, self.ulasan.value, CFG("shop_name"), f"MIPI-{self.rep_num}")
+            e = make_vouch_embed(num, i.user.mention, self.produk, self.rating, self.ulasan.value, "Rafii", f"#MIPI-{self.rep_num}")
             ch = bot.get_channel(VOUCH_CHANNEL_ID)
             if ch is None:
                 try:
@@ -492,7 +493,10 @@ class ReviewUlasanModal(discord.ui.Modal, title="Kasih Ulasan Yuk!"):
                     ch = None
             if ch:
                 await ch.send(embed=e)
-            await i.response.send_message(f"Makasih udah kasih rating {self.rating}! Vouch ke-post! +50 Coins!", ephemeral=True)
+                await i.response.send_message(f"Makasih udah kasih rating {self.rating}! Vouch ke-post di <#{VOUCH_CHANNEL_ID}>! +50 Coins!", ephemeral=True)
+            else:
+                await i.response.send_message(f"ERROR: Channel vouch ID {VOUCH_CHANNEL_ID} gak ketemu! Hubungi admin!", ephemeral=True)
+                return
             add_coins(i.user.id, 50)
         except Exception as e:
             log_error("REVIEW_MODAL", e)
@@ -688,26 +692,19 @@ class TicketControlView(discord.ui.View):
             await i.response.send_modal(DoneModal())
         except Exception as e:
             log_error("DONE_BTN", e)
-    @discord.ui.button(label="Kirim Payment", style=discord.ButtonStyle.primary, emoji="💳", custom_id="ticket_pay")
-    async def pay_btn(self, i, b):
-        try:
-            await i.response.send_message(embed=make_pay_embed(), view=PayView(), ephemeral=False)
-        except Exception as e:
-            log_error("TICKET_PAY", e)
-    @discord.ui.button(label="Cek Stock", style=discord.ButtonStyle.secondary, emoji="📦", custom_id="ticket_stock")
-    async def stock_btn(self, i, b):
-        try:
-            await i.response.send_message(embed=make_stock_embed(), ephemeral=True)
-        except:
-            pass
 async def create_ticket_new(i, jenis, jumlah, catatan):
     try:
         if is_blacklisted(i.user.id):
             return await i.response.send_message("Kamu di blacklist!", ephemeral=True)
         await i.response.defer(ephemeral=True)
         g = i.guild
-        cat = discord.utils.get(g.categories, name=CFG("ticket_category"))
-        if not cat:
+        cat = bot.get_channel(TICKET_CATEGORY_ID)
+        if cat is None:
+            try:
+                cat = await bot.fetch_channel(TICKET_CATEGORY_ID)
+            except:
+                cat = None
+        if cat is None:
             cat = await g.create_category(CFG("ticket_category"))
         num = nxt(TICKET_FILE)
         ch = await g.create_text_channel(f"ticket-{num}", category=cat)
