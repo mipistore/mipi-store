@@ -279,6 +279,11 @@ def make_welcome_embed(member):
         e.set_image(url=CFG("banner"))
     e.set_footer(text=f"{CFG('shop_name')} - Member ke-{member.guild.member_count}")
     return e
+def make_topsultan_embed():
+    e = discord.Embed(title=f"👑 TOP SULTAN - {CFG('shop_name')}", description="Daftar Sultan Teratas!\n\n🥇 1 - ...\n🥈 2 - ...\n🥉 3 - ...\n\nTerima kasih sudah jadi sultan!", color=PINK)
+    if CFG("banner"):
+        e.set_image(url=CFG("banner"))
+    return e
 def make_order_embed():
     return discord.Embed(title=f"🛒 CARA ORDER - {CFG('shop_name')}", description="1. Buka Tiket\nKlik tombol Buka Tiket / ketik !ticket\n\n2. Isi Form\nIsi produk + jumlah yang mau dibeli\n\n3. Bayar\nKetik !pay buat liat pembayaran, TF, kirim bukti di tiket!\n\n4. Tunggu Diproses\nAdmin langsung proses!", color=PINK)
 def make_pay_embed():
@@ -405,16 +410,6 @@ class WelcomeView(discord.ui.View):
             await i.response.send_message(embed=make_order_embed(), ephemeral=True)
         except:
             pass
-async def do_daily_interaction(i):
-    uid = i.user.id
-    d = get_level_data(uid)
-    if d.get("daily") == today():
-        return await i.response.send_message("Daily udah di claim hari ini! Besok lagi ya!", ephemeral=True)
-    d["daily"] = today()
-    save_level_data(uid, d)
-    add_coins(uid, CFG("daily_reward"))
-    add_xp(uid, 20)
-    await i.response.send_message(f"Daily claimed! +{CFG('daily_reward')} Coins +20 XP!", ephemeral=True)
 class PayView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
@@ -866,6 +861,15 @@ class MegaPanelView(discord.ui.View):
         c["maintenance"] = not c.get("maintenance", False)
         save_cfg(c)
         await i.response.send_message(f"Maintenance: {'ON' if c['maintenance'] else 'OFF'}", ephemeral=True)
+    @discord.ui.button(label="NEXT HALAMAN 2 >>", style=discord.ButtonStyle.success, emoji="➡️", custom_id="mega_next")
+    async def bnext(self, i, b):
+        await i.response.edit_message(embed=make_mega_panel_embed(), view=MegaPanelView2())
+class MegaPanelView2(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+    @discord.ui.button(label="<< BACK", style=discord.ButtonStyle.secondary, emoji="⬅️", custom_id="mega_back")
+    async def bback(self, i, b):
+        await i.response.edit_message(embed=make_mega_panel_embed(), view=MegaPanelView())
     @discord.ui.button(label="Broadcast Promo", style=discord.ButtonStyle.primary, emoji="📢", custom_id="mega_broadcast")
     async def b35(self, i, b):
         await i.response.send_modal(BroadcastModal())
@@ -893,6 +897,19 @@ class MegaPanelView(discord.ui.View):
     @discord.ui.button(label="Ganti Bank", style=discord.ButtonStyle.secondary, emoji="🏦", custom_id="mega_bank")
     async def b28(self, i, b):
         await i.response.send_modal(GantiPayModal("bank", "Bank"))
+    @discord.ui.button(label="Ganti Teks Welcome", style=discord.ButtonStyle.secondary, emoji="✏️", custom_id="mega_welcome_text")
+    async def b21(self, i, b):
+        await i.response.send_modal(GantiWelcomeModal())
+    @discord.ui.button(label="Ganti Teks Promo", style=discord.ButtonStyle.secondary, emoji="✏️", custom_id="mega_promo_text")
+    async def b22(self, i, b):
+        await i.response.send_modal(GantiPromoModal())
+    @discord.ui.button(label="Reset Config", style=discord.ButtonStyle.danger, emoji="⚠️", custom_id="mega_reset_cfg")
+    async def b23(self, i, b):
+        json.dump(CFG_DEFAULT, open(CFG_FILE, "w"), indent=2)
+        await i.response.send_message("Config di reset!", ephemeral=True)
+    @discord.ui.button(label="Lihat Statistik", style=discord.ButtonStyle.primary, emoji="📊", custom_id="mega_stat")
+    async def b20(self, i, b):
+        await i.response.send_message(f"Statistik {CFG('shop_name')}\nTotal Tiket: {cnt(TICKET_FILE)}\nTotal Vouch: {cnt(VOUCH_FILE)}\nTotal Reputation: {cnt(REP_FILE)}\nMember: {i.guild.member_count}", ephemeral=True)
 class EditHargaModal(discord.ui.Modal, title="Edit Harga"):
     kategori = discord.ui.TextInput(label="Kategori", placeholder="vilog / send / payout / dll", required=True)
     nama = discord.ui.TextInput(label="Nama Item", placeholder="Contoh: 100 Robux", required=True)
@@ -970,6 +987,26 @@ class GantiNamaTokoModal(discord.ui.Modal, title="Ganti Nama Toko"):
             await i.response.send_message(f"Nama toko jadi {self.nama.value}!", ephemeral=True)
         except Exception as e:
             log_error("NAMA_TOKO", e)
+class GantiWelcomeModal(discord.ui.Modal, title="Ganti Teks Welcome"):
+    teks = discord.ui.TextInput(label="Teks Welcome Baru", placeholder="Contoh: Selamat Datang di MIPI STORE!", required=True)
+    async def on_submit(self, i):
+        try:
+            c = load_cfg()
+            c["welcome_text"] = self.teks.value
+            save_cfg(c)
+            await i.response.send_message("Teks welcome diganti!", ephemeral=True)
+        except Exception as e:
+            log_error("WELCOME_TXT", e)
+class GantiPromoModal(discord.ui.Modal, title="Ganti Teks Promo DM"):
+    teks = discord.ui.TextInput(label="Teks Promo Baru", placeholder="Contoh: Lagi cari Robux murah?", required=True, style=discord.TextStyle.paragraph)
+    async def on_submit(self, i):
+        try:
+            c = load_cfg()
+            c["promo_text"] = self.teks.value
+            save_cfg(c)
+            await i.response.send_message("Teks promo diganti!", ephemeral=True)
+        except Exception as e:
+            log_error("PROMO_TXT", e)
 class GantiEmojiKategoriModal(discord.ui.Modal, title="Ganti Emoji Kategori"):
     kategori = discord.ui.TextInput(label="Kategori", placeholder="vilog / send / dll", required=True)
     emoji = discord.ui.TextInput(label="Emoji Nitro Baru", placeholder="Paste emoji disini", required=True)
@@ -1127,6 +1164,13 @@ async def ticket_prefix(ctx):
         await safe_delete(ctx.message)
     except Exception as e:
         log_error("TICKET_PREFIX", e)
+@bot.command(name="topsultan")
+async def topsultan_prefix(ctx):
+    try:
+        await ctx.send(embed=make_topsultan_embed())
+        await safe_delete(ctx.message)
+    except Exception as e:
+        log_error("TOPSULTAN", e)
 @bot.command(name="ping")
 async def ping_prefix(ctx):
     try:
@@ -1186,6 +1230,13 @@ async def promo_prefix(ctx, code: str = None):
             await ctx.send(embed=make_promo_embed())
     except Exception as e:
         log_error("PROMO", e)
+@bot.command(name="cekpromo")
+async def cekpromo_prefix(ctx, code: str):
+    try:
+        p = check_promo(code)
+        await ctx.send(f"{code.upper()} - Diskon {p['disc']} persen - {p['desc']}" if p else "Promo gak ada!")
+    except Exception as e:
+        log_error("CEKPROMO", e)
 @bot.command(name="calculator")
 async def calc_prefix(ctx, harga: int = 100000, disc: int = 0):
     try:
@@ -1358,6 +1409,15 @@ async def givecoins_prefix(ctx, user: discord.Member = None, jumlah: int = 0):
             await ctx.send(f"Coins {user.mention} sekarang {total}!")
     except Exception as e:
         log_error("GIVECOINS_CMD", e)
+@bot.command(name="reset-pricelist")
+async def reset_pl_cmd(ctx):
+    try:
+        if not is_admin_ctx(ctx):
+            return await ctx.send("Admin only!", delete_after=5)
+        json.dump(PRICELIST_DEFAULT, open(PL_FILE, "w"), indent=2)
+        await ctx.send("Pricelist di reset!")
+    except Exception as e:
+        log_error("RESET", e)
 @bot.command(name="avatar")
 async def avatar_prefix(ctx, user: discord.Member = None):
     try:
@@ -1383,6 +1443,31 @@ async def rules_prefix(ctx):
         await ctx.send(embed=discord.Embed(title="PERATURAN - MIPI STORE", description="1. Dilarang menipu / scam\n2. Dilarang spam\n3. Hormati admin dan member lain\n4. Jangan TF sebelum admin konfirmasi\n5. Bukti TF wajib dikirim di tiket\n\nLanggar = Warn / Ban!", color=RED))
     except Exception as e:
         log_error("RULES", e)
+@bot.command(name="open")
+async def open_prefix(ctx):
+    try:
+        await ctx.send("MIPI STORE BUKA! Silakan order! Ketik !ticket buat order!")
+    except Exception as e:
+        log_error("OPEN", e)
+@bot.command(name="close")
+async def close_prefix(ctx):
+    try:
+        if not is_admin_ctx(ctx):
+            return await ctx.send("Admin only!")
+        await ctx.send("MIPI STORE TUTUP sementara! Besok buka lagi ya!")
+    except Exception as e:
+        log_error("CLOSE_CMD", e)
+@bot.command(name="maintenance")
+async def maint_prefix(ctx):
+    try:
+        if not is_admin_ctx(ctx):
+            return await ctx.send("Admin only!")
+        c = load_cfg()
+        c["maintenance"] = not c.get("maintenance", False)
+        save_cfg(c)
+        await ctx.send(f"Maintenance: {'ON' if c['maintenance'] else 'OFF'}")
+    except Exception as e:
+        log_error("MAINT", e)
 @bot.command(name="welcome")
 async def welcome_prefix(ctx):
     try:
@@ -1438,6 +1523,7 @@ async def on_ready():
         bot.add_view(TicketView())
         bot.add_view(TicketControlView())
         bot.add_view(MegaPanelView())
+        bot.add_view(MegaPanelView2())
         bot.add_view(WelcomeView())
         bot.add_view(PricelistFallbackView())
         bot.add_view(PayView())
