@@ -764,18 +764,22 @@ class PricelistSelect(discord.ui.Select):
         except Exception as e:
             log_error("PL_SELECT", e)
 def make_pricelist_layout():
-    text = f"DAFTAR HARGA ROBUX - {CFG('shop_name')}\nSilakan pilih kategori produk pada menu dropdown di bawah:\nHarga sewaktu-waktu dapat berubah mengikuti rate pasar."
-    layout = discord.ui.LayoutView()
     try:
-        container = discord.ui.Container(accent_color=DARK, spacing=discord.Spacing.small)
-    except:
-        container = discord.ui.Container(accent_color=DARK)
-    container.add_item(discord.ui.TextDisplay(text))
-    if CFG("banner"):
-        container.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(media=CFG("banner"))))
-    container.add_item(discord.ui.ActionRow(PricelistSelect()))
-    layout.add_item(container)
-    return layout
+        text = f"DAFTAR HARGA ROBUX - {CFG('shop_name')}\nSilakan pilih kategori produk pada menu dropdown di bawah:\nHarga sewaktu-waktu dapat berubah mengikuti rate pasar."
+        layout = discord.ui.LayoutView()
+        try:
+            container = discord.ui.Container(accent_color=DARK, spacing=discord.Spacing.small)
+        except:
+            container = discord.ui.Container(accent_color=DARK)
+        container.add_item(discord.ui.TextDisplay(text))
+        if CFG("banner"):
+            container.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(media=CFG("banner"))))
+        container.add_item(discord.ui.ActionRow(PricelistSelect()))
+        layout.add_item(container)
+        return layout
+    except Exception as e:
+        log_error("PL_LAYOUT", e)
+        return None
 def make_pricelist_fallback():
     e = discord.Embed(title=f"DAFTAR HARGA ROBUX - {CFG('shop_name')}", description="Silakan pilih kategori produk pada menu dropdown di bawah:", color=DARK)
     if CFG("banner"):
@@ -857,12 +861,25 @@ class MegaPanelView(discord.ui.View):
         await i.response.send_message(f"DM Review: {'ON' if c['dm_review_on'] else 'OFF'}", ephemeral=True)
     @discord.ui.button(label="Kirim Pricelist", style=discord.ButtonStyle.success, emoji="🏷️", custom_id="mega_kirim_pl")
     async def b14(self, i, b):
-        await i.response.send_message("Pricelist dikirim!", ephemeral=True)
-        await i.channel.send(view=make_pricelist_layout())
+        try:
+            await i.response.send_message("Pricelist dikirim!", ephemeral=True)
+            lay = make_pricelist_layout()
+            if lay:
+                await i.channel.send(view=lay)
+            else:
+                await i.channel.send(embed=make_pricelist_fallback(), view=PricelistFallbackView())
+        except Exception as e:
+            log_error("MEGA_PL", e)
     @discord.ui.button(label="Kirim Ticket Panel", style=discord.ButtonStyle.success, emoji="🎫", custom_id="mega_kirim_ticket")
     async def b15(self, i, b):
-        await i.response.send_message("Ticket panel dikirim!", ephemeral=True)
-        await i.channel.send(view=make_ticket_panel_layout())
+        try:
+            await i.response.send_message("Ticket panel dikirim!", ephemeral=True)
+            try:
+                await i.channel.send(view=make_ticket_panel_layout())
+            except:
+                await i.channel.send(embed=make_ticket_panel(), view=TicketView())
+        except Exception as e:
+            log_error("MEGA_TICKET", e)
     @discord.ui.button(label="Kirim Welcome Test", style=discord.ButtonStyle.success, emoji="👋", custom_id="mega_welcome_test")
     async def b16(self, i, b):
         await i.response.send_message("Welcome test dikirim!", ephemeral=True)
@@ -1179,14 +1196,23 @@ async def help_prefix(ctx):
 @bot.command(name="pricelist")
 async def pricelist_prefix(ctx):
     try:
-        await ctx.send(view=make_pricelist_layout())
-    except:
+        lay = make_pricelist_layout()
+        if lay:
+            await ctx.send(view=lay)
+        else:
+            await ctx.send(embed=make_pricelist_fallback(), view=PricelistFallbackView())
+    except Exception as e:
+        log_error("PL_PREFIX", e)
         await ctx.send(embed=make_pricelist_fallback(), view=PricelistFallbackView())
     await safe_delete(ctx.message)
 @bot.command(name="ticket")
 async def ticket_prefix(ctx):
     try:
-        await ctx.send(view=make_ticket_panel_layout())
+        try:
+            await ctx.send(view=make_ticket_panel_layout())
+        except Exception as e:
+            log_error("TICKET_LAYOUT_FAIL", e)
+            await ctx.send(embed=make_ticket_panel(), view=TicketView())
         await safe_delete(ctx.message)
     except Exception as e:
         log_error("TICKET_PREFIX", e)
@@ -1531,13 +1557,35 @@ async def endgiveaway_prefix(ctx, gid: int = 0):
         log_error("ENDGIVE", e)
 @bot.tree.command(name="ticket", description="Buka panel tiket MIPI STORE")
 async def ticket_slash(interaction: discord.Interaction):
-    await interaction.response.send_message(view=make_ticket_panel_layout())
+    try:
+        try:
+            await interaction.response.send_message(view=make_ticket_panel_layout())
+        except Exception as e:
+            log_error("TICKET_SLASH_LAYOUT", e)
+            await interaction.response.send_message(embed=make_ticket_panel(), view=TicketView())
+    except Exception as e:
+        log_error("TICKET_SLASH", e)
+        try:
+            if not interaction.response.is_done():
+                await interaction.response.send_message("Error, coba !ticket aja!", ephemeral=True)
+            else:
+                await interaction.followup.send("Error, coba !ticket aja!", ephemeral=True)
+        except:
+            pass
 @bot.tree.command(name="pricelist", description="Lihat pricelist MIPI STORE")
 async def pricelist_slash(interaction: discord.Interaction):
     try:
-        await interaction.response.send_message(view=make_pricelist_layout())
-    except:
-        await interaction.response.send_message(embed=make_pricelist_fallback(), view=PricelistFallbackView())
+        lay = make_pricelist_layout()
+        if lay:
+            await interaction.response.send_message(view=lay)
+        else:
+            await interaction.response.send_message(embed=make_pricelist_fallback(), view=PricelistFallbackView())
+    except Exception as e:
+        log_error("PL_SLASH", e)
+        try:
+            await interaction.response.send_message(embed=make_pricelist_fallback(), view=PricelistFallbackView())
+        except:
+            pass
 @bot.tree.command(name="panel", description="Buka Mega Panel Admin")
 async def panel_slash(interaction: discord.Interaction):
     if not is_admin_ctx(interaction):
@@ -1554,7 +1602,7 @@ async def on_ready():
         bot.add_view(PricelistFallbackView())
         bot.add_view(PayView())
         await bot.tree.sync()
-        print(f"Bot online sebagai {bot.user}")
+        print(f"Bot online sebagai {bot.user} - discord.py {discord.__version__}")
     except Exception as e:
         log_error("ON_READY", e)
 if __name__ == "__main__":
