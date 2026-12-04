@@ -3,7 +3,6 @@ from discord.ext import commands
 import asyncio, json, os, traceback, random
 from datetime import datetime, timedelta
 TOKEN = os.getenv("DISCORD_TOKEN")
-GUILD_ID = 1577133772325781554
 intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
@@ -70,15 +69,6 @@ async def safe_delete(m):
         await m.delete()
     except:
         pass
-@bot.event
-async def on_command_error(ctx, error):
-    if isinstance(error, commands.CommandNotFound):
-        return
-    log_error("PREFIX", error)
-    try:
-        await ctx.send("Ada error, coba lagi ya!", delete_after=10)
-    except:
-        pass
 CFG_DEFAULT = {"banner": BANNER_MIPI, "welcome_on": True, "dm_promo_on": True, "dm_review_on": True, "welcome_text": "Selamat Datang di MIPI STORE!", "promo_text": "Halo! Lagi cari Robux murah dan aman? MIPI STORE tempatnya!", "ticket_category": "TICKET", "shop_name": "MIPI STORE", "maintenance": False, "join_reward": 50, "daily_reward": 100}
 def load_cfg():
     try:
@@ -97,7 +87,7 @@ def save_cfg(d):
         log_error("SAVE_CFG", e)
 def CFG(k):
     return load_cfg().get(k, CFG_DEFAULT.get(k))
-PAY_DEFAULT = {"qris_url": BANNER_MIPI, "qris_name": "MIPI STORE", "dana": "0812-XXXX-XXXX", "dana_name": "Rafii", "ovo": "0812-XXXX-XXXX", "ovo_name": "Rafii", "gopay": "0812-XXXX-XXXX", "gopay_name": "Rafii", "bank": "BCA - 1234567890 a.n Rafii", "bank2": "DANA - 0812XXXXXXX a.n Rafii", "pulsa": "0812-XXXX-XXXX (Telkomsel)", "shopeepay": "0812-XXXX-XXXX", "note": "Kirim bukti TF ke tiket! Jangan TF sebelum admin konfirmasi! Cek nama penerima sebelum TF!"}
+PAY_DEFAULT = {"qris_url": BANNER_MIPI, "qris_name": "MIPI STORE", "dana": "0812-XXXX-XXXX", "dana_name": "Rafii", "ovo": "0812-XXXX-XXXX", "ovo_name": "Rafii", "gopay": "0812-XXXX-XXXX", "gopay_name": "Rafii", "bank": "BCA - 1234567890 a.n Rafii", "bank2": "DANA - 0812XXXXXXX a.n Rafii", "pulsa": "0812-XXXX-XXXX (Telkomsel)", "shopeepay": "0812-XXXX-XXXX", "note": "Kirim bukti TF ke tiket! Jangan TF sebelum admin konfirmasi!"}
 def load_pay():
     try:
         d = json.load(open(PAY_FILE))
@@ -156,7 +146,7 @@ def check_promo(code):
         if p["code"].lower() == code.lower() and p.get("active", True):
             return p
     return None
-PRICELIST_DEFAULT = {"vilog": {"title": "Robux Vilog", "emoji": "📁", "items": "100 Robux - Rp 18.500\n200 Robux - Rp 35.000\n300 Robux - Rp 51.000\n400 Robux - Rp 68.000\n500 Robux - Rp 80.000\n600 Robux - Rp 97.000\n700 Robux - Rp 114.000\n800 Robux - Rp 132.000\n900 Robux - Rp 151.000\n1000 Robux - Rp 160.000\n1500 Robux - Rp 245.000\n2000 Robux - Rp 310.000\n5000 Robux - Rp 775.000\n10000 Robux - Rp 1.500.000"}, "send": {"title": "Robux Send", "emoji": "📁", "items": "100 Robux - Rp 15.500\n200 Robux - Rp 31.000\n300 Robux - Rp 46.500\n400 Robux - Rp 62.000\n500 Robux - Rp 73.000\n600 Robux - Rp 88.000\n700 Robux - Rp 108.000\n800 Robux - Rp 118.000\n900 Robux - Rp 133.000\n1000 Robux - Rp 145.000\n1500 Robux - Rp 218.000\n2000 Robux - Rp 290.000\n5000 Robux - Rp 725.000\n10000 Robux - Rp 1.450.000"}, "payout": {"title": "Robux Payout", "emoji": "📁", "items": "500 Robux - Rp 67.500\n1000 Robux - Rp 135.000\n1500 Robux - Rp 202.500\n2000 Robux - Rp 270.000\n5000 Robux - Rp 675.000\n10000 Robux - Rp 1.350.000\nMin Order 500 | Rate 135"}, "serverboost": {"title": "Server Boost", "emoji": "📁", "items": "1 BULAN\n2x Boost - Rp 25.000\n4x Boost - Rp 40.000\n6x Boost - Rp 55.000\n14x Boost - Rp 120.000\n3 BULAN\n2x Boost - Rp 35.000\n4x Boost - Rp 60.000\n6x Boost - Rp 85.000\n14x Boost - Rp 165.000\n20x Boost - Rp 200.000"}, "nitro": {"title": "Nitro Boost - Via Login", "emoji": "📁", "items": "Nitro Boost 1 Bulan - HABIS (Harga Asli Rp 20.000)\nNitro Boost 3 Bulan - Rp 35.000"}, "robloxplus": {"title": "Roblox Plus", "emoji": "📁", "items": "Roblox Plus - Chat Admin Untuk Harga\nFast dan Aman"}, "offsale": {"title": "Item Offsale", "emoji": "📁", "items": "BEST SELLER\nEvil Clown Mask - Rp 130.000\nDelinquent Demon - Rp 230.000\nDoggy Backpack - Rp 75.000\nFlaming Hot Chip Head - Rp 105.000\nSparkling Robux Shades - Rp 80.000\nCATALOG\nKnife Crown - Rp 45.000\nMardi Gras Steampunk Mask - Rp 70.000\nCyberpunk Wolf Hat - Rp 120.000\nHungry Orca - Rp 40.000\nRaven Hunter Hood - Rp 50.000\nVoid Sheep Shoulder Pet - Rp 30.000\nClutch Missile Launcher - Rp 45.000\nArsenal Bundle - Rp 160.000\nFreaky Ply Face - Rp 25.000\nVirtual Nomad Bundle - Rp 30.000\nWorld Zero Void Sheep Bundle - Rp 75.000\nTech Head Hat - Rp 150.000\nFuturistic Mech Sled - Rp 70.000\nTiki Shoulder Buddy - Rp 125.000\nIrradiated Sea Monster Hood - Rp 170.000\nPlasma Wings - Rp 370.000\nHorus Wings - Rp 420.000\nQuartz Bird - Rp 430.000\nExclusive Bananadier Skin - Rp 450.000\nRavenous Witch Hat - Rp 820.000\nPREMIUM\nSnow Covered Ice Wings - Rp 650.000\nBlue Steel Mohawk Helmet - Rp 630.000\nAnubis Headdress - Rp 630.000\nLion Sallet - Rp 635.000\nThe Horse Fair Horse - Rp 630.000\nCoconut Pauldrons - Rp 950.000\nHovering UFO - Rp 1.100.000\nPeanut Butter and Jelly Hat - Rp 1.650.000\nBubbler Headphones - Rp 3.500.000"}, "limited": {"title": "Item Limited 8-BIT", "emoji": "📁", "items": "Royal Crown - Rp 2.300.000\nHp Bar - Rp 850.000\nTabby Cat - Rp 750.000\nExtra - Rp 700.000\nCoin - Rp 700.000\nALL ITEM CLEAN, BERGARANSI - READY"}, "jasabot": {"title": "Jasa Buat Bot", "emoji": "📁", "items": "SIMPLE - Rp 25.000\nMEDIUM - Rp 50.000\nFULL - Rp 100.000\nPREMIUM - Rp 150.000\nSULTAN - Rp 250.000\nGOD - Rp 500.000"}, "jasasetup": {"title": "Jasa Setup DC", "emoji": "📁", "items": "SIMPLE - Rp 25.000\nMEDIUM - Rp 50.000\nFULL - Rp 100.000\nPREMIUM - Rp 150.000\nSULTAN - Rp 250.000"}, "perbaikidc": {"title": "Perbaiki DC Dan Tambah Sistem", "emoji": "📁", "items": "PERBAIKI\nPerbaiki Biasa - Rp 15.000\nPerbaiki Susah - Rp 50.000\nTAMBAH SISTEM\nTambah Simple - Rp 15.000\nTambah Sedang - Rp 30.000\nTambah Banyak - Rp 50.000"}}
+PRICELIST_DEFAULT = {"vilog": {"title": "Robux Vilog", "emoji": "📁", "items": "100 Robux - Rp 18.500\n200 Robux - Rp 35.000\n300 Robux - Rp 51.000\n400 Robux - Rp 68.000\n500 Robux - Rp 80.000\n600 Robux - Rp 97.000\n700 Robux - Rp 114.000\n800 Robux - Rp 132.000\n900 Robux - Rp 151.000\n1000 Robux - Rp 160.000\n1500 Robux - Rp 245.000\n2000 Robux - Rp 310.000\n5000 Robux - Rp 775.000\n10000 Robux - Rp 1.500.000"}, "send": {"title": "Robux Send", "emoji": "📁", "items": "100 Robux - Rp 15.500\n200 Robux - Rp 31.000\n300 Robux - Rp 46.500\n400 Robux - Rp 62.000\n500 Robux - Rp 73.000\n600 Robux - Rp 88.000\n700 Robux - Rp 108.000\n800 Robux - Rp 118.000\n900 Robux - Rp 133.000\n1000 Robux - Rp 145.000\n1500 Robux - Rp 218.000\n2000 Robux - Rp 290.000\n5000 Robux - Rp 725.000\n10000 Robux - Rp 1.450.000"}, "payout": {"title": "Robux Payout", "emoji": "📁", "items": "500 Robux - Rp 67.500\n1000 Robux - Rp 135.000\n1500 Robux - Rp 202.500\n2000 Robux - Rp 270.000\n5000 Robux - Rp 675.000\n10000 Robux - Rp 1.350.000\nMin Order 500 | Rate 135"}, "serverboost": {"title": "Server Boost", "emoji": "📁", "items": "1 BULAN\n2x Boost - Rp 25.000\n4x Boost - Rp 40.000\n6x Boost - Rp 55.000\n14x Boost - Rp 120.000\n3 BULAN\n2x Boost - Rp 35.000\n4x Boost - Rp 60.000\n6x Boost - Rp 85.000\n14x Boost - Rp 165.000\n20x Boost - Rp 200.000"}, "nitro": {"title": "Nitro Boost - Via Login", "emoji": "📁", "items": "Nitro Boost 1 Bulan - HABIS\nNitro Boost 3 Bulan - Rp 35.000"}, "robloxplus": {"title": "Roblox Plus", "emoji": "📁", "items": "Roblox Plus - Chat Admin Untuk Harga"}, "offsale": {"title": "Item Offsale", "emoji": "📁", "items": "Evil Clown Mask - Rp 130.000\nDelinquent Demon - Rp 230.000\nDoggy Backpack - Rp 75.000\nFlaming Hot Chip Head - Rp 105.000\nSparkling Robux Shades - Rp 80.000\nKnife Crown - Rp 45.000\nPlasma Wings - Rp 370.000\nHorus Wings - Rp 420.000\nBubbler Headphones - Rp 3.500.000"}, "limited": {"title": "Item Limited 8-BIT", "emoji": "📁", "items": "Royal Crown - Rp 2.300.000\nHp Bar - Rp 850.000\nTabby Cat - Rp 750.000\nExtra - Rp 700.000\nCoin - Rp 700.000"}, "jasabot": {"title": "Jasa Buat Bot", "emoji": "📁", "items": "SIMPLE - Rp 25.000\nMEDIUM - Rp 50.000\nFULL - Rp 100.000\nPREMIUM - Rp 150.000\nSULTAN - Rp 250.000\nGOD - Rp 500.000"}, "jasasetup": {"title": "Jasa Setup DC", "emoji": "📁", "items": "SIMPLE - Rp 25.000\nMEDIUM - Rp 50.000\nFULL - Rp 100.000\nPREMIUM - Rp 150.000\nSULTAN - Rp 250.000"}, "perbaikidc": {"title": "Perbaiki DC Dan Tambah Sistem", "emoji": "📁", "items": "Perbaiki Biasa - Rp 15.000\nPerbaiki Susah - Rp 50.000\nTambah Simple - Rp 15.000\nTambah Sedang - Rp 30.000\nTambah Banyak - Rp 50.000"}}
 def load_pl():
     try:
         d = json.load(open(PL_FILE))
@@ -219,13 +209,6 @@ def add_coins(uid, n):
     d["coins"] = d.get("coins", 0) + n
     save_level_data(uid, d)
     return d["coins"]
-def sub_coins(uid, n):
-    d = get_level_data(uid)
-    if d.get("coins", 0) < n:
-        return False
-    d["coins"] -= n
-    save_level_data(uid, d)
-    return True
 def get_afk(uid):
     return jload(AFK_FILE, {}).get(str(uid))
 def set_afk(uid, reason):
@@ -275,7 +258,6 @@ def parse_rp(s):
     except:
         return 0
 ticket_data = {}
-giveaway_data = {}
 def make_vouch_embed(num, buyer, produk, rating, ulasan, seller, tid):
     stars = E("vouch_star") * max(1, min(5, rating))
     e = discord.Embed(title=f"{E('vouch')} VOUCH {num} - {CFG('shop_name')}", description=f"{E('buyer')} Pelanggan: {buyer}\n{E('produk')} Produk: {produk}\n{E('vouch_star')} Rating: {stars} ({rating} / 5)\n{E('thanks')} Ulasan: {ulasan}\n{E('claim')} Seller: {seller}\n{E('testi')} ID Tiket: {tid}", color=PINK)
@@ -290,23 +272,18 @@ def make_rep_embed(num, buyer, produk, nominal, tgl):
     e.set_footer(text=CFG("shop_name"))
     return e
 def make_ticket_panel():
-    return discord.Embed(title=f"{E('ticket')} PUSAT TIKET - {CFG('shop_name')}", description=f"Tiket ini digunakan khusus untuk pemesanan produk dan bantuan layanan transaksi resmi {CFG('shop_name')}.\n\nKlik tombol Buka Tiket di bawah untuk memulai pesanan Anda.\nFast Respon - Aman - Terpercaya", color=DARK)
+    return discord.Embed(title=f"{E('ticket')} PUSAT TIKET - {CFG('shop_name')}", description=f"Tiket untuk pemesanan produk {CFG('shop_name')}.\n\nKlik tombol Buka Tiket di bawah untuk mulai order.\nFast Respon - Aman - Terpercaya", color=DARK)
 def make_welcome_embed(member):
-    e = discord.Embed(title=f"👋 {CFG('welcome_text')}", description=f"Halo {member.mention}, selamat datang di {CFG('shop_name')}!\n\n🔥 Robux Termurah dan Teraman!\n💎 Nitro - Boost - Item Limited - Jasa Bot\n⭐ 100 persen Aman, Fast Respon, Banyak Testi!\n\nMau belanja? Klik tombol di bawah!", color=PINK)
+    e = discord.Embed(title=f"👋 {CFG('welcome_text')}", description=f"Halo {member.mention}, selamat datang di {CFG('shop_name')}!\n\n🔥 Robux Termurah dan Teraman!\n💎 Nitro - Boost - Item Limited - Jasa Bot\n⭐ 100 persen Aman, Fast Respon, Banyak Testi!", color=PINK)
     if CFG("banner"):
         e.set_image(url=CFG("banner"))
     e.set_footer(text=f"{CFG('shop_name')} - Member ke-{member.guild.member_count}")
     return e
-def make_topsultan_embed():
-    e = discord.Embed(title=f"👑 TOP SULTAN - {CFG('shop_name')}", description="Daftar Sultan Teratas!\n\n🥇 1 - ...\n🥈 2 - ...\n🥉 3 - ...\n\nTerima kasih sudah jadi sultan!", color=PINK)
-    if CFG("banner"):
-        e.set_image(url=CFG("banner"))
-    return e
 def make_order_embed():
-    return discord.Embed(title=f"🛒 CARA ORDER - {CFG('shop_name')}", description="Gampang banget! Ikutin 3 langkah ini:\n\n1. Buka Tiket\nKlik tombol Buka Tiket / ketik !ticket\n\n2. Isi Form\nIsi produk + jumlah yang mau dibeli\n\n3. Bayar\nKetik !pay buat liat pembayaran, TF, kirim bukti di tiket!\n\n4. Tunggu Diproses\nAdmin langsung proses, cepet banget!\n\nLangsung order sekarang!", color=PINK)
+    return discord.Embed(title=f"🛒 CARA ORDER - {CFG('shop_name')}", description="1. Buka Tiket\nKlik tombol Buka Tiket / ketik !ticket\n\n2. Isi Form\nIsi produk + jumlah yang mau dibeli\n\n3. Bayar\nKetik !pay buat liat pembayaran, TF, kirim bukti di tiket!\n\n4. Tunggu Diproses\nAdmin langsung proses!", color=PINK)
 def make_pay_embed():
     p = load_pay()
-    e = discord.Embed(title=f"💳 PEMBAYARAN - {CFG('shop_name')}", description=f"Silakan pilih metode pembayaran di bawah:\n\n📱 QRIS (All Payment)\n{p['qris_name']} - Scan QR di bawah\n\n💙 DANA\n{p['dana']} a.n {p['dana_name']}\n\n💜 OVO\n{p['ovo']} a.n {p['ovo_name']}\n\n💚 GOPAY\n{p['gopay']} a.n {p['gopay_name']}\n\n🏦 TRANSFER BANK\n{p['bank']}\n{p['bank2']}\n\n🛍️ SHOPEEPAY\n{p['shopeepay']}\n\n📞 PULSA\n{p['pulsa']}\n\n{p['note']}", color=GREEN)
+    e = discord.Embed(title=f"💳 PEMBAYARAN - {CFG('shop_name')}", description=f"📱 QRIS - {p['qris_name']} - Scan QR di bawah\n\n💙 DANA\n{p['dana']} a.n {p['dana_name']}\n\n💜 OVO\n{p['ovo']} a.n {p['ovo_name']}\n\n💚 GOPAY\n{p['gopay']} a.n {p['gopay_name']}\n\n🏦 BANK\n{p['bank']}\n{p['bank2']}\n\n🛍️ SHOPEEPAY\n{p['shopeepay']}\n\n📞 PULSA\n{p['pulsa']}\n\n{p['note']}", color=GREEN)
     if p.get("qris_url"):
         e.set_image(url=p["qris_url"])
     e.set_footer(text=f"{CFG('shop_name')} - Cek Nama Penerima Sebelum TF!")
@@ -314,17 +291,17 @@ def make_pay_embed():
 def make_stock_embed():
     s = load_stock()
     txt = "\n".join([f"📦 {k.upper()} - {v} stok" for k, v in s.items()])
-    e = discord.Embed(title=f"📦 STOCK - {CFG('shop_name')}", description=txt + "\n\nStock update otomatis!", color=BLUE)
+    e = discord.Embed(title=f"📦 STOCK - {CFG('shop_name')}", description=txt, color=BLUE)
     if CFG("banner"):
         e.set_image(url=CFG("banner"))
     return e
 def make_promo_embed():
     promos = load_promo()
-    txt = "\n".join([f"🎉 {p['code']} - Diskon {p['disc']} persen - {p['desc']} - {'AKTIF' if p.get('active') else 'OFF'}" for p in promos])
-    e = discord.Embed(title=f"🎉 PROMO - {CFG('shop_name')}", description=txt + "\n\nKetik !promo KODE buat cek promo!", color=GOLD)
+    txt = "\n".join([f"🎉 {p['code']} - Diskon {p['disc']} persen - {p['desc']}" for p in promos])
+    e = discord.Embed(title=f"🎉 PROMO - {CFG('shop_name')}", description=txt, color=GOLD)
     return e
 def make_help_embed():
-    return discord.Embed(title=f"❓ HELP - {CFG('shop_name')}", description="BELANJA:\n!pricelist !pay !stock !promo !order !ticket\n\nGIVEAWAY:\n!giveaway !endgiveaway\n\nLAINNYA:\n!daily !profile !info !ping !help\n\nADMIN:\n!panel !addstock !addpromo !warn !blacklist !clear", color=PINK)
+    return discord.Embed(title=f"❓ HELP - {CFG('shop_name')}", description="BELANJA:\n!pricelist !pay !stock !promo !order !ticket\n\nLAINNYA:\n!daily !profile !info !ping !help\n\nADMIN:\n!panel !addstock !addpromo !warn !blacklist !clear", color=PINK)
 def make_info_embed(guild):
     return discord.Embed(title=f"ℹ️ INFO SERVER - {guild.name}", description=f"Member: {guild.member_count}\nDibuat: {guild.created_at.strftime('%d/%m/%Y')}\nOwner: {guild.owner}\nToko: {CFG('shop_name')}\nTotal Tiket: {cnt(TICKET_FILE)}\nTotal Vouch: {cnt(VOUCH_FILE)}", color=BLUE)
 def make_profile_embed(user):
@@ -335,6 +312,15 @@ def make_profile_embed(user):
     except:
         pass
     return e
+@bot.event
+async def on_command_error(ctx, error):
+    if isinstance(error, commands.CommandNotFound):
+        return
+    log_error("PREFIX", error)
+    try:
+        await ctx.send("Ada error, coba lagi ya!", delete_after=10)
+    except:
+        pass
 @bot.event
 async def on_member_join(member):
     try:
@@ -347,10 +333,10 @@ async def on_member_join(member):
             except:
                 ch = None
         if ch:
-            await ch.send(content=f"👋 {member.mention} baru join! Selamat datang!", embed=make_welcome_embed(member), view=WelcomeView())
+            await ch.send(content=f"👋 {member.mention} baru join!", embed=make_welcome_embed(member), view=WelcomeView())
         if CFG("dm_promo_on"):
             try:
-                e = discord.Embed(title=f"👋 Halo {member.display_name}! Selamat Datang di {CFG('shop_name')}!", description=f"{CFG('promo_text')}\n\n🔥 Promo Hari Ini:\nRobux Send Mulai Rp 15.500!\nPayout Rate 135!\nNitro 3 Bulan Cuma Rp 35.000!\n\nKetik !pay buat liat pembayaran, !ticket buat order!", color=PINK)
+                e = discord.Embed(title=f"👋 Halo {member.display_name}! Selamat Datang di {CFG('shop_name')}!", description=f"{CFG('promo_text')}\n\n🔥 Robux Send Mulai Rp 15.500!\nPayout Rate 135!\nNitro 3 Bulan Rp 35.000!", color=PINK)
                 if CFG("banner"):
                     e.set_image(url=CFG("banner"))
                 await member.send(embed=e, view=WelcomeView())
@@ -419,12 +405,6 @@ class WelcomeView(discord.ui.View):
             await i.response.send_message(embed=make_order_embed(), ephemeral=True)
         except:
             pass
-    @discord.ui.button(label="Claim Daily", style=discord.ButtonStyle.success, emoji="📅", custom_id="welcome_daily")
-    async def d(self, i, b):
-        try:
-            await do_daily_interaction(i)
-        except Exception as e:
-            log_error("WELCOME_DAILY", e)
 async def do_daily_interaction(i):
     uid = i.user.id
     d = get_level_data(uid)
@@ -442,7 +422,7 @@ class PayView(discord.ui.View):
     async def q(self, i, b):
         try:
             p = load_pay()
-            e = discord.Embed(title=f"📱 QRIS - {CFG('shop_name')}", description=f"Scan QR di bawah ya!\n\nNama: {p['qris_name']}\nSupport: DANA, OVO, GOPAY, ShopeePay, Bank, dll!\n\nKirim bukti TF di tiket ya!", color=GREEN)
+            e = discord.Embed(title=f"📱 QRIS - {CFG('shop_name')}", description=f"Nama: {p['qris_name']}\nScan QR di bawah!\nKirim bukti TF di tiket ya!", color=GREEN)
             if PAY("qris_url"):
                 e.set_image(url=PAY("qris_url"))
             await i.response.send_message(embed=e, ephemeral=True)
@@ -478,12 +458,6 @@ class PayView(discord.ui.View):
             await i.response.send_modal(TicketFormModal())
         except:
             pass
-    @discord.ui.button(label="Cek Promo", style=discord.ButtonStyle.secondary, emoji="🎉", custom_id="pay_promo")
-    async def promo(self, i, b):
-        try:
-            await i.response.send_message(embed=make_promo_embed(), ephemeral=True)
-        except:
-            pass
 class ReviewStarsView(discord.ui.View):
     def __init__(self, rep_num, produk, nominal):
         super().__init__(timeout=None)
@@ -509,7 +483,7 @@ class ReviewUlasanModal(discord.ui.Modal, title="Kasih Ulasan Yuk!"):
         self.produk = produk
         self.nominal = nominal
         self.rating = rating
-        self.ulasan = discord.ui.TextInput(label="Ulasan Kamu", placeholder="Contoh: Fast banget, admin ramah, recommended!", required=True, max_length=200)
+        self.ulasan = discord.ui.TextInput(label="Ulasan Kamu", placeholder="Contoh: Fast banget, admin ramah!", required=True, max_length=200)
         self.add_item(self.ulasan)
     async def on_submit(self, i):
         try:
@@ -523,11 +497,7 @@ class ReviewUlasanModal(discord.ui.Modal, title="Kasih Ulasan Yuk!"):
                     ch = None
             if ch:
                 await ch.send(embed=e)
-            await i.response.send_message(f"Makasih udah kasih rating {self.rating} + ulasan! Vouch kamu udah ke-post! +50 Coins!", ephemeral=True)
-            try:
-                await i.user.send(f"Makasih udah belanja di {CFG('shop_name')}! Ditunggu order berikutnya ya!")
-            except:
-                pass
+            await i.response.send_message(f"Makasih udah kasih rating {self.rating}! Vouch ke-post! +50 Coins!", ephemeral=True)
             add_coins(i.user.id, 50)
         except Exception as e:
             log_error("REVIEW_MODAL", e)
@@ -541,7 +511,7 @@ async def send_dm_review(user_id, rep_num, produk, nominal):
                 user = await bot.fetch_user(user_id)
             except:
                 return
-        e = discord.Embed(title="Pesanan Kamu Selesai! Kasih Rating Yuk!", description=f"Halo! Pesanan kamu {produk} (Rp {nominal}) udah selesai!\n\nBantu kami dengan kasih rating + ulasan ya! Cuma 5 detik kok!\n\nKlik bintang di bawah!", color=PINK)
+        e = discord.Embed(title="Pesanan Kamu Selesai! Kasih Rating Yuk!", description=f"Pesanan {produk} (Rp {nominal}) udah selesai!\n\nKlik bintang di bawah!", color=PINK)
         if CFG("banner"):
             e.set_image(url=CFG("banner"))
         await user.send(embed=e, view=ReviewStarsView(rep_num, produk, nominal))
@@ -550,7 +520,7 @@ async def send_dm_review(user_id, rep_num, produk, nominal):
 class TicketFormModal(discord.ui.Modal, title="Formulir Pemesanan Tiket"):
     jenis = discord.ui.TextInput(label="Jenis Produk", placeholder="Contoh: Nitro Boost", required=True, max_length=100)
     jumlah = discord.ui.TextInput(label="Jumlah Produk", placeholder="1", default="1", required=True, max_length=10)
-    catatan = discord.ui.TextInput(label="Catatan Tambahan", placeholder="Tuliskan catatan tambahan jika ada...", required=False, style=discord.TextStyle.paragraph, max_length=1000)
+    catatan = discord.ui.TextInput(label="Catatan Tambahan", placeholder="Tuliskan catatan jika ada...", required=False, style=discord.TextStyle.paragraph, max_length=1000)
     async def on_submit(self, i):
         try:
             await create_ticket_new(i, self.jenis.value, self.jumlah.value, self.catatan.value)
@@ -574,7 +544,7 @@ class DoneModal(discord.ui.Modal, title="Pesanan Selesai - Reputation"):
             await i.response.defer(ephemeral=False)
             data = ticket_data.get(i.channel.id)
             if not data:
-                return await i.followup.send("Data ticket gak ketemu! Ticket mungkin udah kehapus / bot restart.", ephemeral=True)
+                return await i.followup.send("Data ticket gak ketemu!", ephemeral=True)
             raw = self.nominal.value.replace("Rp", "").replace("rp", "").replace(".", "").replace(",", "").replace(" ", "").strip()
             try:
                 nominal_str = f"{int(raw):,}".replace(",", ".")
@@ -583,7 +553,7 @@ class DoneModal(discord.ui.Modal, title="Pesanan Selesai - Reputation"):
             data["rep_produk"] = self.produk.value
             data["rep_nominal"] = nominal_str
             data["rep_link_foto"] = self.link_foto.value.strip()
-            await i.followup.send(f"Produk: {self.produk.value}\nNominal: {nominal_str}\nLink Foto: Udah di isi!\n\nLangsung kirim reputation + DM review ke buyer ya...", ephemeral=False)
+            await i.followup.send(f"Produk: {self.produk.value}\nNominal: {nominal_str}\nLangsung kirim reputation + DM review!", ephemeral=False)
             await send_reputation_and_close(i.channel, i.user, [], link_foto=data["rep_link_foto"])
         except Exception as e:
             log_error("DONE_MODAL", e)
@@ -624,19 +594,17 @@ async def send_reputation_and_close(channel, closer, attachments, link_foto=""):
                 log_ch = None
         if log_ch:
             le = discord.Embed(title=f"LOG TIKET - MIPI-{data['num']}", color=BLUE)
-            le.add_field(name="Informasi Tiket", value=" ", inline=False)
             le.add_field(name="Pelanggan", value=f"<@{data['user']}>", inline=False)
             le.add_field(name="Ditutup Oleh", value=f"{closer.mention}", inline=False)
             le.add_field(name="Waktu Dibuat", value=data["created"].strftime("%B %d, %Y at %I:%M %p"), inline=False)
             le.add_field(name="Waktu Ditutup", value=now.strftime("%B %d, %Y at %I:%M %p"), inline=False)
-            le.add_field(name="Durasi Layanan", value=f"{jam} Jam {menit} Menit", inline=False)
-            le.add_field(name="Detail Pesanan", value=" ", inline=False)
+            le.add_field(name="Durasi", value=f"{jam} Jam {menit} Menit", inline=False)
             le.add_field(name="Produk", value=f"{data.get('rep_produk', data['jenis'])}", inline=False)
             le.add_field(name="Jumlah", value=f"{data['jumlah']}", inline=False)
-            le.add_field(name="Total Transaksi", value=f"Rp {data.get('rep_nominal', '0')}", inline=False)
+            le.add_field(name="Total", value=f"Rp {data.get('rep_nominal', '0')}", inline=False)
             le.add_field(name="Catatan", value=f"{data['catatan'] or '-'}", inline=False)
             await log_ch.send(embed=le)
-        await channel.send(f"Reputation MIPI-{rep_num} berhasil di kirim!\nBot udah nge-DM buyer buat minta rating! +100 Coins!\nTiket ditutup, menghapus channel dalam 5 detik...")
+        await channel.send(f"Reputation MIPI-{rep_num} terkirim! Tiket ditutup dalam 5 detik...")
         await asyncio.sleep(5)
         try:
             await channel.delete()
@@ -663,17 +631,13 @@ async def close_ticket_logic(i, data):
                 log_ch = None
         if log_ch:
             e = discord.Embed(title=f"LOG TIKET - MIPI-{data['num']}", color=BLUE)
-            e.add_field(name="Informasi Tiket", value=" ", inline=False)
             e.add_field(name="Pelanggan", value=f"<@{data['user']}>", inline=False)
             e.add_field(name="Ditutup Oleh", value=f"{i.user.mention}", inline=False)
             e.add_field(name="Waktu Dibuat", value=data["created"].strftime("%B %d, %Y at %I:%M %p"), inline=False)
             e.add_field(name="Waktu Ditutup", value=now.strftime("%B %d, %Y at %I:%M %p"), inline=False)
-            e.add_field(name="Durasi Layanan", value=f"{jam} Jam {menit} Menit", inline=False)
-            e.add_field(name="Detail Pesanan", value=" ", inline=False)
+            e.add_field(name="Durasi", value=f"{jam} Jam {menit} Menit", inline=False)
             e.add_field(name="Produk", value=f"{data['jenis']}", inline=False)
             e.add_field(name="Jumlah", value=f"{data['jumlah']}", inline=False)
-            e.add_field(name="Total Transaksi", value="Rp 0", inline=False)
-            e.add_field(name="Catatan", value=f"{data['catatan'] or '-'}", inline=False)
             await log_ch.send(embed=e)
         await i.channel.send("Tiket ditutup, menghapus channel dalam 5 detik...")
         await asyncio.sleep(5)
@@ -729,11 +693,6 @@ class TicketControlView(discord.ui.View):
             await i.response.send_modal(DoneModal())
         except Exception as e:
             log_error("DONE_BTN", e)
-            try:
-                if not i.response.is_done():
-                    await i.response.send_message(f"Error Done: {e}", ephemeral=True)
-            except:
-                pass
     @discord.ui.button(label="Kirim Payment", style=discord.ButtonStyle.primary, emoji="💳", custom_id="ticket_pay")
     async def pay_btn(self, i, b):
         try:
@@ -760,7 +719,7 @@ async def create_ticket_new(i, jenis, jumlah, catatan):
         await ch.set_permissions(g.default_role, view_channel=False)
         await ch.set_permissions(i.user, view_channel=True, send_messages=True, read_message_history=True)
         ticket_data[ch.id] = {"num": num, "user": i.user.id, "jenis": jenis, "jumlah": jumlah, "catatan": catatan, "created": datetime.now(), "claimed_by": None}
-        e = discord.Embed(title=f"{E('ticket')} Tiket MIPI-{num} - {CFG('shop_name')}", description=f"Halo {i.user.mention}, staff kami akan segera melayani pesanan Anda.\n\nJenis Produk: {jenis}\nJumlah Produk: {jumlah}\nCatatan Tambahan:\n{catatan if catatan else '-'}", color=PINK)
+        e = discord.Embed(title=f"{E('ticket')} Tiket MIPI-{num} - {CFG('shop_name')}", description=f"Halo {i.user.mention}, staff akan segera melayani.\n\nJenis Produk: {jenis}\nJumlah Produk: {jumlah}\nCatatan:\n{catatan if catatan else '-'}", color=PINK)
         if CFG("banner"):
             e.set_image(url=CFG("banner"))
         e.set_footer(text=f"Tiket ID: MIPI-{num} | Pembuat: {i.user.name}")
@@ -777,14 +736,14 @@ class PricelistSelect(discord.ui.Select):
     async def callback(self, i):
         try:
             d = load_pl()[self.values[0]]
-            e = discord.Embed(title=f"{d.get('emoji', '📁')} {d.get('title', '')} - {CFG('shop_name')}", description=f"{d.get('items', '')}\n\nHarga sewaktu-waktu dapat berubah mengikuti rate pasar.\nFast dan Aman - {CFG('shop_name')}", color=DARK)
+            e = discord.Embed(title=f"{d.get('emoji', '📁')} {d.get('title', '')} - {CFG('shop_name')}", description=f"{d.get('items', '')}\n\nHarga sewaktu-waktu dapat berubah mengikuti rate pasar.", color=DARK)
             if CFG("banner"):
                 e.set_image(url=CFG("banner"))
             await i.response.send_message(embed=e, ephemeral=True)
         except Exception as e:
             log_error("PL_SELECT", e)
 def make_pricelist_layout():
-    text = f"DAFTAR HARGA ROBUX - {CFG('shop_name')}\nSilakan pilih kategori produk pada menu dropdown di bawah:\nHarga sewaktu-waktu dapat berubah mengikuti rate pasar. Rincian harga akan muncul secara privat."
+    text = f"DAFTAR HARGA ROBUX - {CFG('shop_name')}\nSilakan pilih kategori produk pada menu dropdown di bawah:\nHarga sewaktu-waktu dapat berubah mengikuti rate pasar."
     layout = discord.ui.LayoutView()
     try:
         container = discord.ui.Container(accent_color=DARK, spacing=discord.Spacing.small)
@@ -797,7 +756,7 @@ def make_pricelist_layout():
     layout.add_item(container)
     return layout
 def make_pricelist_fallback():
-    e = discord.Embed(title=f"DAFTAR HARGA ROBUX - {CFG('shop_name')}", description="Silakan pilih kategori produk pada menu dropdown di bawah:\nHarga sewaktu-waktu dapat berubah mengikuti rate pasar.", color=DARK)
+    e = discord.Embed(title=f"DAFTAR HARGA ROBUX - {CFG('shop_name')}", description="Silakan pilih kategori produk pada menu dropdown di bawah:", color=DARK)
     if CFG("banner"):
         e.set_image(url=CFG("banner"))
     return e
@@ -824,12 +783,11 @@ class GiveawayView(discord.ui.View):
             await i.response.send_message(f"Kamu join giveaway {g['prize']}! Total: {len(g['joined'])} orang!", ephemeral=True)
         except Exception as e:
             log_error("GIVE_JOIN", e)
-
 class GiveawayModal(discord.ui.Modal, title="Buat Giveaway"): pass
-    def make_mega_panel_embed():
+def make_mega_panel_embed():
     c = load_cfg()
     p = load_pay()
-    return discord.Embed(title=f"PANEL PENGATURAN MEGA - {c['shop_name']}", description=f"Halo Raf!\nSemua pengaturan ada di sini! Tinggal klik!\n\nSTATUS:\nBanner: ON | Welcome: {'ON' if c['welcome_on'] else 'OFF'}\nDM Promo: {'ON' if c['dm_promo_on'] else 'OFF'} | DM Review: {'ON' if c['dm_review_on'] else 'OFF'}\nToko: {c['shop_name']} | DANA: {p['dana']}\n\nPilih yang mau diatur:", color=PINK)
+    return discord.Embed(title=f"PANEL PENGATURAN MEGA - {c['shop_name']}", description=f"Halo Raf!\nSemua pengaturan ada di sini!\n\nSTATUS:\nBanner: ON | Welcome: {'ON' if c['welcome_on'] else 'OFF'}\nDM Promo: {'ON' if c['dm_promo_on'] else 'OFF'} | DM Review: {'ON' if c['dm_review_on'] else 'OFF'}\nToko: {c['shop_name']} | DANA: {p['dana']}", color=PINK)
 class MegaPanelView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
@@ -855,17 +813,9 @@ class MegaPanelView(discord.ui.View):
     @discord.ui.button(label="Ganti Nama Toko", style=discord.ButtonStyle.secondary, emoji="🏪", custom_id="mega_nama")
     async def b7(self, i, b):
         await i.response.send_modal(GantiNamaTokoModal())
-    @discord.ui.button(label="Ganti Emoji Sistem", style=discord.ButtonStyle.secondary, emoji="😍", custom_id="mega_emoji_sys")
-    async def b8(self, i, b):
-        await i.response.send_modal(GantiEmojiSistemModal("ticket", "Ticket"))
     @discord.ui.button(label="Ganti Emoji Kategori", style=discord.ButtonStyle.secondary, emoji="😍", custom_id="mega_emoji_kat")
     async def b9(self, i, b):
         await i.response.send_modal(GantiEmojiKategoriModal())
-    @discord.ui.button(label="Lihat Semua Emoji", style=discord.ButtonStyle.secondary, emoji="👀", custom_id="mega_lihat_emoji")
-    async def b10(self, i, b):
-        d = load_emoji()
-        txt = "\n".join([f"{v} = {k}" for k, v in d.items()])
-        await i.response.send_message(embed=discord.Embed(title="Semua Emoji", description=txt, color=PINK), ephemeral=True)
     @discord.ui.button(label="Toggle Welcome", style=discord.ButtonStyle.primary, emoji="👋", custom_id="mega_welcome")
     async def b11(self, i, b):
         c = load_cfg()
@@ -896,51 +846,6 @@ class MegaPanelView(discord.ui.View):
     async def b16(self, i, b):
         await i.response.send_message("Welcome test dikirim!", ephemeral=True)
         await i.channel.send(embed=make_welcome_embed(i.user), view=WelcomeView())
-    @discord.ui.button(label="Kirim Top Sultan", style=discord.ButtonStyle.secondary, emoji="👑", custom_id="mega_topsultan")
-    async def b17(self, i, b):
-        await i.response.send_message("Top Sultan dikirim!", ephemeral=True)
-        await i.channel.send(embed=make_topsultan_embed())
-    @discord.ui.button(label="Test DM Review", style=discord.ButtonStyle.secondary, emoji="⭐", custom_id="mega_test_dm")
-    async def b19(self, i, b):
-        await send_dm_review(i.user.id, 999, "Test Produk", "100000")
-        await i.response.send_message("DM Review test dikirim ke DM lu!", ephemeral=True)
-    @discord.ui.button(label="Lihat Statistik", style=discord.ButtonStyle.primary, emoji="📊", custom_id="mega_stat")
-    async def b20(self, i, b):
-        await i.response.send_message(f"Statistik {CFG('shop_name')}\nTotal Tiket: {cnt(TICKET_FILE)}\nTotal Vouch: {cnt(VOUCH_FILE)}\nTotal Reputation: {cnt(REP_FILE)}\nMember: {i.guild.member_count}", ephemeral=True)
-    @discord.ui.button(label="Ganti Teks Welcome", style=discord.ButtonStyle.secondary, emoji="✏️", custom_id="mega_welcome_text")
-    async def b21(self, i, b):
-        await i.response.send_modal(GantiWelcomeModal())
-    @discord.ui.button(label="Ganti Teks Promo", style=discord.ButtonStyle.secondary, emoji="✏️", custom_id="mega_promo_text")
-    async def b22(self, i, b):
-        await i.response.send_modal(GantiPromoModal())
-    @discord.ui.button(label="NEXT HALAMAN 2 >>", style=discord.ButtonStyle.success, emoji="➡️", custom_id="mega_next")
-    async def bnext(self, i, b):
-        await i.response.edit_message(embed=make_mega_panel_embed(), view=MegaPanelView2())
-class MegaPanelView2(discord.ui.View):
-    def __init__(self):
-        super().__init__(timeout=None)
-    @discord.ui.button(label="<< BACK", style=discord.ButtonStyle.secondary, emoji="⬅️", custom_id="mega_back")
-    async def bback(self, i, b):
-        await i.response.edit_message(embed=make_mega_panel_embed(), view=MegaPanelView())
-    @discord.ui.button(label="Reset Config", style=discord.ButtonStyle.danger, emoji="⚠️", custom_id="mega_reset_cfg")
-    async def b23(self, i, b):
-        json.dump(CFG_DEFAULT, open(CFG_FILE, "w"), indent=2)
-        await i.response.send_message("Config di reset!", ephemeral=True)
-    @discord.ui.button(label="Ganti DANA", style=discord.ButtonStyle.primary, emoji="💙", custom_id="mega_dana")
-    async def b24(self, i, b):
-        await i.response.send_modal(GantiPayModal("dana", "DANA"))
-    @discord.ui.button(label="Ganti OVO", style=discord.ButtonStyle.primary, emoji="💜", custom_id="mega_ovo")
-    async def b25(self, i, b):
-        await i.response.send_modal(GantiPayModal("ovo", "OVO"))
-    @discord.ui.button(label="Ganti GOPAY", style=discord.ButtonStyle.success, emoji="💚", custom_id="mega_gopay")
-    async def b26(self, i, b):
-        await i.response.send_modal(GantiPayModal("gopay", "GOPAY"))
-    @discord.ui.button(label="Ganti QRIS", style=discord.ButtonStyle.success, emoji="📱", custom_id="mega_qris")
-    async def b27(self, i, b):
-        await i.response.send_modal(GantiPayModal("qris_url", "QRIS Link Gambar"))
-    @discord.ui.button(label="Ganti Bank", style=discord.ButtonStyle.secondary, emoji="🏦", custom_id="mega_bank")
-    async def b28(self, i, b):
-        await i.response.send_modal(GantiPayModal("bank", "Bank"))
     @discord.ui.button(label="Kirim Pay Panel", style=discord.ButtonStyle.success, emoji="💳", custom_id="mega_kirim_pay")
     async def b29(self, i, b):
         await i.response.send_message("Pay panel dikirim!", ephemeral=True)
@@ -955,9 +860,6 @@ class MegaPanelView2(discord.ui.View):
     @discord.ui.button(label="Tambah Promo", style=discord.ButtonStyle.success, emoji="🎉", custom_id="mega_addpromo")
     async def b32(self, i, b):
         await i.response.send_modal(AddPromoModal())
-    @discord.ui.button(label="Buat Giveaway", style=discord.ButtonStyle.success, emoji="🎁", custom_id="mega_give")
-    async def b33(self, i, b):
-        await i.response.send_modal(GiveawayModal())
     @discord.ui.button(label="Maintenance ON/OFF", style=discord.ButtonStyle.danger, emoji="🛠️", custom_id="mega_maint")
     async def b34(self, i, b):
         c = load_cfg()
@@ -976,13 +878,21 @@ class MegaPanelView2(discord.ui.View):
     @discord.ui.button(label="Kasih Coins", style=discord.ButtonStyle.success, emoji="🪙", custom_id="mega_coins")
     async def b38(self, i, b):
         await i.response.send_modal(GiveCoinsModal())
-    @discord.ui.button(label="Kirim Rules", style=discord.ButtonStyle.secondary, emoji="📜", custom_id="mega_rules")
-    async def b39(self, i, b):
-        await i.response.send_message("Rules dikirim!", ephemeral=True)
-        await i.channel.send(embed=discord.Embed(title="PERATURAN - MIPI STORE", description="1. Dilarang menipu\n2. Dilarang spam\n3. Hormati admin\n4. Jangan TF sebelum admin konfirmasi", color=RED))
-    @discord.ui.button(label="Info Bot", style=discord.ButtonStyle.secondary, emoji="🤖", custom_id="mega_info")
-    async def b40(self, i, b):
-        await i.response.send_message(f"MIPI STORE Bot\nServer: {i.guild.name}\nMember: {i.guild.member_count}\nPing: {round(bot.latency*1000)}ms", ephemeral=True)
+    @discord.ui.button(label="Ganti DANA", style=discord.ButtonStyle.primary, emoji="💙", custom_id="mega_dana")
+    async def b24(self, i, b):
+        await i.response.send_modal(GantiPayModal("dana", "DANA"))
+    @discord.ui.button(label="Ganti OVO", style=discord.ButtonStyle.primary, emoji="💜", custom_id="mega_ovo")
+    async def b25(self, i, b):
+        await i.response.send_modal(GantiPayModal("ovo", "OVO"))
+    @discord.ui.button(label="Ganti GOPAY", style=discord.ButtonStyle.success, emoji="💚", custom_id="mega_gopay")
+    async def b26(self, i, b):
+        await i.response.send_modal(GantiPayModal("gopay", "GOPAY"))
+    @discord.ui.button(label="Ganti QRIS", style=discord.ButtonStyle.success, emoji="📱", custom_id="mega_qris")
+    async def b27(self, i, b):
+        await i.response.send_modal(GantiPayModal("qris_url", "QRIS Link Gambar"))
+    @discord.ui.button(label="Ganti Bank", style=discord.ButtonStyle.secondary, emoji="🏦", custom_id="mega_bank")
+    async def b28(self, i, b):
+        await i.response.send_modal(GantiPayModal("bank", "Bank"))
 class EditHargaModal(discord.ui.Modal, title="Edit Harga"):
     kategori = discord.ui.TextInput(label="Kategori", placeholder="vilog / send / payout / dll", required=True)
     nama = discord.ui.TextInput(label="Nama Item", placeholder="Contoh: 100 Robux", required=True)
@@ -1014,7 +924,7 @@ class TambahJualanModal(discord.ui.Modal, title="Tambah Jualan"):
         except Exception as e:
             log_error("TAMBAH", e)
 class TambahKategoriModal(discord.ui.Modal, title="Tambah Kategori Baru"):
-    nama = discord.ui.TextInput(label="Nama Kategori (huruf kecil, tanpa spasi)", placeholder="Contoh: akun", required=True)
+    nama = discord.ui.TextInput(label="Nama Kategori", placeholder="Contoh: akun", required=True)
     emoji = discord.ui.TextInput(label="Emoji Nitro", placeholder="Paste emoji disini", required=True)
     judul = discord.ui.TextInput(label="Judul Tampil", placeholder="Contoh: AKUN ROBLOX", required=True)
     async def on_submit(self, i):
@@ -1060,40 +970,6 @@ class GantiNamaTokoModal(discord.ui.Modal, title="Ganti Nama Toko"):
             await i.response.send_message(f"Nama toko jadi {self.nama.value}!", ephemeral=True)
         except Exception as e:
             log_error("NAMA_TOKO", e)
-class GantiWelcomeModal(discord.ui.Modal, title="Ganti Teks Welcome"):
-    teks = discord.ui.TextInput(label="Teks Welcome Baru", placeholder="Contoh: Selamat Datang di MIPI STORE!", required=True)
-    async def on_submit(self, i):
-        try:
-            c = load_cfg()
-            c["welcome_text"] = self.teks.value
-            save_cfg(c)
-            await i.response.send_message("Teks welcome diganti!", ephemeral=True)
-        except Exception as e:
-            log_error("WELCOME_TXT", e)
-class GantiPromoModal(discord.ui.Modal, title="Ganti Teks Promo DM"):
-    teks = discord.ui.TextInput(label="Teks Promo Baru", placeholder="Contoh: Lagi cari Robux murah?", required=True, style=discord.TextStyle.paragraph)
-    async def on_submit(self, i):
-        try:
-            c = load_cfg()
-            c["promo_text"] = self.teks.value
-            save_cfg(c)
-            await i.response.send_message("Teks promo diganti!", ephemeral=True)
-        except Exception as e:
-            log_error("PROMO_TXT", e)
-class GantiEmojiSistemModal(discord.ui.Modal, title="Ganti Emoji Sistem"):
-    def __init__(self, key: str, label: str):
-        super().__init__()
-        self.key = key
-        self.emoji_input = discord.ui.TextInput(label=f"Emoji Baru Buat {label}", placeholder="Paste emoji disini", required=True)
-        self.add_item(self.emoji_input)
-    async def on_submit(self, i):
-        try:
-            d = load_emoji()
-            d[self.key] = self.emoji_input.value.strip()
-            save_emoji(d)
-            await i.response.send_message(f"Emoji {self.key} diganti!", ephemeral=True)
-        except Exception as e:
-            log_error("EMOJI_SYS", e)
 class GantiEmojiKategoriModal(discord.ui.Modal, title="Ganti Emoji Kategori"):
     kategori = discord.ui.TextInput(label="Kategori", placeholder="vilog / send / dll", required=True)
     emoji = discord.ui.TextInput(label="Emoji Nitro Baru", placeholder="Paste emoji disini", required=True)
@@ -1180,14 +1056,6 @@ class GiveCoinsModal(discord.ui.Modal, title="Kasih Coins"):
             await i.response.send_message(f"Coins <@{self.uid.value}> sekarang {total}!", ephemeral=True)
         except Exception as e:
             log_error("GIVECOINS", e)
-class AfkModal(discord.ui.Modal, title="Set AFK"):
-    alasan = discord.ui.TextInput(label="Alasan AFK", placeholder="Lagi makan", required=True)
-    async def on_submit(self, i):
-        try:
-            set_afk(i.user.id, self.alasan.value)
-            await i.response.send_message(f"AFK di set: {self.alasan.value}", ephemeral=True)
-        except Exception as e:
-            log_error("AFK", e)
 @bot.command(name="panel")
 async def panel_prefix(ctx):
     try:
@@ -1259,13 +1127,6 @@ async def ticket_prefix(ctx):
         await safe_delete(ctx.message)
     except Exception as e:
         log_error("TICKET_PREFIX", e)
-@bot.command(name="topsultan")
-async def topsultan_prefix(ctx):
-    try:
-        await ctx.send(embed=make_topsultan_embed())
-        await safe_delete(ctx.message)
-    except Exception as e:
-        log_error("TOPSULTAN", e)
 @bot.command(name="ping")
 async def ping_prefix(ctx):
     try:
@@ -1325,13 +1186,6 @@ async def promo_prefix(ctx, code: str = None):
             await ctx.send(embed=make_promo_embed())
     except Exception as e:
         log_error("PROMO", e)
-@bot.command(name="cekpromo")
-async def cekpromo_prefix(ctx, code: str):
-    try:
-        p = check_promo(code)
-        await ctx.send(f"{code.upper()} - Diskon {p['disc']} persen - {p['desc']}" if p else "Promo gak ada!")
-    except Exception as e:
-        log_error("CEKPROMO", e)
 @bot.command(name="calculator")
 async def calc_prefix(ctx, harga: int = 100000, disc: int = 0):
     try:
@@ -1504,15 +1358,6 @@ async def givecoins_prefix(ctx, user: discord.Member = None, jumlah: int = 0):
             await ctx.send(f"Coins {user.mention} sekarang {total}!")
     except Exception as e:
         log_error("GIVECOINS_CMD", e)
-@bot.command(name="reset-pricelist")
-async def reset_pl_cmd(ctx):
-    try:
-        if not is_admin_ctx(ctx):
-            return await ctx.send("Admin only!", delete_after=5)
-        json.dump(PRICELIST_DEFAULT, open(PL_FILE, "w"), indent=2)
-        await ctx.send("Pricelist di reset!")
-    except Exception as e:
-        log_error("RESET", e)
 @bot.command(name="avatar")
 async def avatar_prefix(ctx, user: discord.Member = None):
     try:
@@ -1538,31 +1383,6 @@ async def rules_prefix(ctx):
         await ctx.send(embed=discord.Embed(title="PERATURAN - MIPI STORE", description="1. Dilarang menipu / scam\n2. Dilarang spam\n3. Hormati admin dan member lain\n4. Jangan TF sebelum admin konfirmasi\n5. Bukti TF wajib dikirim di tiket\n\nLanggar = Warn / Ban!", color=RED))
     except Exception as e:
         log_error("RULES", e)
-@bot.command(name="open")
-async def open_prefix(ctx):
-    try:
-        await ctx.send("MIPI STORE BUKA! Silakan order! Ketik !ticket buat order!")
-    except Exception as e:
-        log_error("OPEN", e)
-@bot.command(name="close")
-async def close_prefix(ctx):
-    try:
-        if not is_admin_ctx(ctx):
-            return await ctx.send("Admin only!")
-        await ctx.send("MIPI STORE TUTUP sementara! Besok buka lagi ya!")
-    except Exception as e:
-        log_error("CLOSE_CMD", e)
-@bot.command(name="maintenance")
-async def maint_prefix(ctx):
-    try:
-        if not is_admin_ctx(ctx):
-            return await ctx.send("Admin only!")
-        c = load_cfg()
-        c["maintenance"] = not c.get("maintenance", False)
-        save_cfg(c)
-        await ctx.send(f"Maintenance: {'ON' if c['maintenance'] else 'OFF'}")
-    except Exception as e:
-        log_error("MAINT", e)
 @bot.command(name="welcome")
 async def welcome_prefix(ctx):
     try:
@@ -1618,12 +1438,11 @@ async def on_ready():
         bot.add_view(TicketView())
         bot.add_view(TicketControlView())
         bot.add_view(MegaPanelView())
-        bot.add_view(MegaPanelView2())
         bot.add_view(WelcomeView())
         bot.add_view(PricelistFallbackView())
         bot.add_view(PayView())
         await bot.tree.sync()
-        print(f"Bot online sebagai {bot.user} | Server: {GUILD_ID}")
+        print(f"Bot online sebagai {bot.user}")
     except Exception as e:
         log_error("ON_READY", e)
 if __name__ == "__main__":
