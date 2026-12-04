@@ -272,8 +272,37 @@ def make_rep_embed(num, buyer, produk, nominal, tgl):
         e.set_image(url=CFG("banner"))
     e.set_footer(text=CFG("shop_name"))
     return e
+def make_ticket_panel_layout():
+    layout = discord.ui.LayoutView()
+    try:
+        container = discord.ui.Container(accent_color=PINK, spacing=discord.Spacing.small)
+    except:
+        container = discord.ui.Container(accent_color=PINK)
+    container.add_item(discord.ui.TextDisplay("# **🎫 PUSAT TIKET • MIPI STORE**"))
+    container.add_item(discord.ui.TextDisplay("Tiket ini digunakan khusus untuk melakukan pemesanan produk dan bantuan layanan transaksi resmi **MIPI STORE**."))
+    try:
+        container.add_item(discord.ui.Separator(spacing=discord.Spacing.small, divider=True))
+    except:
+        pass
+    container.add_item(discord.ui.TextDisplay("🔹 *Klik tombol **Buka Tiket** di bawah untuk memulai pesanan Anda.*"))
+    try:
+        container.add_item(discord.ui.Separator(spacing=discord.Spacing.small, divider=True))
+    except:
+        pass
+    container.add_item(discord.ui.ActionRow(TicketOpenButton()))
+    layout.add_item(container)
+    return layout
+class TicketOpenButton(discord.ui.Button):
+    def __init__(self):
+        super().__init__(label="Buka Tiket", style=discord.ButtonStyle.secondary, emoji="🎫", custom_id="ticket_open_new")
+    async def callback(self, i):
+        try:
+            await i.response.send_modal(TicketFormModal())
+        except Exception as e:
+            log_error("TICKET_OPEN", e)
 def make_ticket_panel():
-    return discord.Embed(title=f"{E('ticket')} PUSAT TIKET - {CFG('shop_name')}", description=f"Tiket untuk pemesanan produk {CFG('shop_name')}.\n\nKlik tombol Buka Tiket di bawah untuk mulai order.\nFast Respon - Aman - Terpercaya", color=DARK)
+    e = discord.Embed(title="🎫 PUSAT TIKET • MIPI STORE", description="Tiket ini digunakan khusus untuk melakukan pemesanan produk dan bantuan layanan transaksi resmi **MIPI STORE**.\n\n🔹 *Klik tombol **Buka Tiket** di bawah untuk memulai pesanan Anda.*", color=PINK)
+    return e
 def make_welcome_embed(member):
     e = discord.Embed(title=f"👋 {CFG('welcome_text')}", description=f"Halo {member.mention}, selamat datang di {CFG('shop_name')}!\n\n🔥 Robux Termurah dan Teraman!\n💎 Nitro - Boost - Item Limited - Jasa Bot\n⭐ 100 persen Aman, Fast Respon, Banyak Testi!", color=PINK)
     if CFG("banner"):
@@ -711,7 +740,7 @@ async def create_ticket_new(i, jenis, jumlah, catatan):
         await ch.set_permissions(g.default_role, view_channel=False)
         await ch.set_permissions(i.user, view_channel=True, send_messages=True, read_message_history=True)
         ticket_data[ch.id] = {"num": num, "user": i.user.id, "jenis": jenis, "jumlah": jumlah, "catatan": catatan, "created": datetime.now(), "claimed_by": None}
-        e = discord.Embed(title=f"{E('ticket')} Tiket MIPI-{num} - {CFG('shop_name')}", description=f"Halo {i.user.mention}, staff akan segera melayani.\n\nJenis Produk: {jenis}\nJumlah Produk: {jumlah}\nCatatan:\n{catatan if catatan else '-'}", color=PINK)
+        e = discord.Embed(title=f"🎫 Tiket MIPI-{num} - {CFG('shop_name')}", description=f"━━━━━━━━━━━━━━━━━━━━\n\n👋 Halo {i.user.mention}, selamat datang!\n\nTerima kasih sudah order di **{CFG('shop_name')}**!\nStaff akan segera melayani kamu.\n\n🛒 **Detail Pesanan:**\n> ➕ **Produk:** {jenis}\n> 🔢 **Jumlah:** {jumlah}\n> 📝 **Catatan:**\n> {catatan if catatan else '-'}\n\n⏳ **Mohon ditunggu ya, jangan spam tag!**\n\n━━━━━━━━━━━━━━━━━━━━", color=PINK)
         if CFG("banner"):
             e.set_image(url=CFG("banner"))
         e.set_footer(text=f"Tiket ID: MIPI-{num} | Pembuat: {i.user.name}")
@@ -833,7 +862,7 @@ class MegaPanelView(discord.ui.View):
     @discord.ui.button(label="Kirim Ticket Panel", style=discord.ButtonStyle.success, emoji="🎫", custom_id="mega_kirim_ticket")
     async def b15(self, i, b):
         await i.response.send_message("Ticket panel dikirim!", ephemeral=True)
-        await i.channel.send(embed=make_ticket_panel(), view=TicketView())
+        await i.channel.send(view=make_ticket_panel_layout())
     @discord.ui.button(label="Kirim Welcome Test", style=discord.ButtonStyle.success, emoji="👋", custom_id="mega_welcome_test")
     async def b16(self, i, b):
         await i.response.send_message("Welcome test dikirim!", ephemeral=True)
@@ -1157,7 +1186,7 @@ async def pricelist_prefix(ctx):
 @bot.command(name="ticket")
 async def ticket_prefix(ctx):
     try:
-        await ctx.send(embed=make_ticket_panel(), view=TicketView())
+        await ctx.send(view=make_ticket_panel_layout())
         await safe_delete(ctx.message)
     except Exception as e:
         log_error("TICKET_PREFIX", e)
@@ -1502,7 +1531,7 @@ async def endgiveaway_prefix(ctx, gid: int = 0):
         log_error("ENDGIVE", e)
 @bot.tree.command(name="ticket", description="Buka panel tiket MIPI STORE")
 async def ticket_slash(interaction: discord.Interaction):
-    await interaction.response.send_message(embed=make_ticket_panel(), view=TicketView())
+    await interaction.response.send_message(view=make_ticket_panel_layout())
 @bot.tree.command(name="pricelist", description="Lihat pricelist MIPI STORE")
 async def pricelist_slash(interaction: discord.Interaction):
     try:
