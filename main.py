@@ -1617,6 +1617,20 @@ async def endgiveaway_prefix(ctx, gid: int = 0):
         jsave(GIVE_FILE, d)
     except Exception as e:
         log_error("ENDGIVE", e)
+@bot.tree.command(name="ticket", description="Buka panel tiket MIPI STORE")
+async def ticket_slash(interaction: discord.Interaction):
+    await interaction.response.send_message(embed=make_ticket_panel(), view=TicketView())
+@bot.tree.command(name="pricelist", description="Lihat pricelist MIPI STORE")
+async def pricelist_slash(interaction: discord.Interaction):
+    try:
+        await interaction.response.send_message(view=make_pricelist_layout())
+    except:
+        await interaction.response.send_message(embed=make_pricelist_fallback(), view=PricelistFallbackView())
+@bot.tree.command(name="panel", description="Buka Mega Panel Admin")
+async def panel_slash(interaction: discord.Interaction):
+    if not is_admin_ctx(interaction):
+        return await interaction.response.send_message("Admin only!", ephemeral=True)
+    await interaction.response.send_message(embed=make_mega_panel_embed(), view=MegaPanelView())
 @bot.event
 async def on_ready():
     try:
@@ -1627,6 +1641,7 @@ async def on_ready():
         bot.add_view(WelcomeView())
         bot.add_view(PricelistFallbackView())
         bot.add_view(PayView())
+        await bot.tree.sync()
         print(f"Bot online sebagai {bot.user} | Server: {GUILD_ID}")
     except Exception as e:
         log_error("ON_READY", e)
