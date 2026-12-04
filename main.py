@@ -824,26 +824,9 @@ class GiveawayView(discord.ui.View):
             await i.response.send_message(f"Kamu join giveaway {g['prize']}! Total: {len(g['joined'])} orang!", ephemeral=True)
         except Exception as e:
             log_error("GIVE_JOIN", e)
-            class GiveawayModal(discord.ui.Modal, title="Buat Giveaway"):
-    
-        try:
-            gid = nxt(GIVE_FILE)
-            d = jload(GIVE_FILE, {})
-            d[str(gid)] = {"prize": self.prize.value, "host": str(i.user.id), "joined": [], "time": now_str(), "menit": int(self.menit.value)}
-            jsave(GIVE_FILE, d)
-            await i.response.send_message(f"Giveaway dibuat! ID: {gid}", ephemeral=True)
-            await i.channel.send(embed=discord.Embed(title=f"GIVEAWAY - {self.prize.value}", description=f"Host: {i.user.mention}\nDurasi: {self.menit.value} menit\n\nKlik tombol di bawah buat ikut!", color=GOLD), view=GiveawayView(gid))
-            async def auto_end():
-                await asyncio.sleep(int(self.menit.value) * 60)
-                dd = jload(GIVE_FILE, {})
-                gg = dd.get(str(gid))
-                if gg and gg["joined"]:
-                    win = random.choice(gg["joined"])
-                    await i.channel.send(f"🎉 Giveaway {gg['prize']} selesai! Pemenang: <@{win}>! Hubungi admin buat klaim!")
-            asyncio.create_task(auto_end())
-        except Exception as e:
-            log_error("GIVE_MODAL", e)
-def make_mega_panel_embed():
+
+class GiveawayModal(discord.ui.Modal, title="Buat Giveaway"): pass
+    def make_mega_panel_embed():
     c = load_cfg()
     p = load_pay()
     return discord.Embed(title=f"PANEL PENGATURAN MEGA - {c['shop_name']}", description=f"Halo Raf!\nSemua pengaturan ada di sini! Tinggal klik!\n\nSTATUS:\nBanner: ON | Welcome: {'ON' if c['welcome_on'] else 'OFF'}\nDM Promo: {'ON' if c['dm_promo_on'] else 'OFF'} | DM Review: {'ON' if c['dm_review_on'] else 'OFF'}\nToko: {c['shop_name']} | DANA: {p['dana']}\n\nPilih yang mau diatur:", color=PINK)
