@@ -824,7 +824,7 @@ class GiveawayView(discord.ui.View):
             await i.response.send_message(f"Kamu join giveaway {g['prize']}! Total: {len(g['joined'])} orang!", ephemeral=True)
         except Exception as e:
             log_error("GIVE_JOIN", e)
- class GiveawayModal(discord.ui.Modal, title="Buat Giveaway"):
+            class GiveawayModal(discord.ui.Modal, title="Buat Giveaway"):
     prize = discord.ui.TextInput(label="Hadiah", placeholder="Contoh: 100 Robux", required=True)
     menit = discord.ui.TextInput(label="Durasi Menit", placeholder="Contoh: 60", default="60", required=True)
     async def on_submit(self, i):
@@ -1638,4 +1638,4 @@ if __name__ == "__main__":
             print("MIPI STORE Bot Starting...")
             bot.run(TOKEN)
     except Exception as e:
-        log_error("BOT_RUN", e)           
+        log_error("BOT_RUN", e)
