@@ -2,8 +2,18 @@ import discord
 from discord.ext import commands
 import asyncio, json, os, traceback, random
 from datetime import datetime, timedelta
+import spotipy
+from spotipy.oauth2 import SpotifyClientCredentials
+import yt_dlp
 TOKEN = os.getenv("DISCORD_TOKEN")
 VOICE_CHANNEL_ID = int(os.getenv("VOICE_CHANNEL_ID", "0"))
+SPOTIFY_ID = os.getenv("SPOTIFY_CLIENT_ID")
+SPOTIFY_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET")
+sp = None
+if SPOTIFY_ID and SPOTIFY_SECRET:
+    try: sp = spotipy.Spotify(auth_manager=SpotifyClientCredentials(client_id=SPOTIFY_ID, client_secret=SPOTIFY_SECRET))
+    except: pass
+ydl_opts = {'format': 'bestaudio/best', 'quiet': True, 'noplaylist': True, 'default_search': 'ytsearch', 'extract_flat': False, 'no_warnings': True}
 intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
@@ -176,6 +186,23 @@ def parse_rp(s):
     try: return int(s.replace("Rp", "").replace("rp", "").replace(".", "").replace(",", "").replace(" ", "").strip())
     except: return 0
 ticket_data = {}
+music_queue = []
+music_current = None
+music_vc = None
+async def music_play_next(ctx):
+    global music_current, music_vc
+    if not music_queue:
+        music_current = None; return
+    url, title = music_queue.pop(0); music_current = title
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(f"ytsearch1:{url}", download=False)
+            audio_url = info['entries'][0]['url']
+        source = discord.FFmpegPCMAudio(audio_url, before_options='-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5', options='-vn')
+        music_vc.play(source, after=lambda e: asyncio.run_coroutine_threadsafe(music_play_next(ctx), bot.loop))
+        await ctx.send(f"🎶 Lagi muter: **{title}**")
+    except Exception as e:
+        print(e); await music_play_next(ctx)
 def make_vouch_embed(num, buyer, produk, rating, ulasan, seller, tid):
     stars = "⭐" * max(1, min(5, rating))
     e = discord.Embed(title=f"🧾 Vouch #{num}", description=f"━━━━━━━━━━━━━━━━━━━━\n\n👤 Pelanggan: {buyer}\n➕ Layanan Produk: {produk}\n⭐ Ratting: {stars} ( {rating} / 5 )\n🌟 Ulasan: {ulasan}\n🛡️ Seller / Staff: {seller}\n🎫 ID Tiket: {tid}\n\n━━━━━━━━━━━━━━━━━━━━", color=PINK)
@@ -285,7 +312,7 @@ def make_stock_embed():
 def make_promo_embed():
     promos = load_promo(); txt = "\n".join([f"🎉 {p['code']} - Diskon {p['disc']} persen - {p['desc']}" for p in promos])
     return discord.Embed(title=f"🎉 PROMO - {CFG('shop_name')}", description=txt, color=GOLD)
-def make_help_embed(): return discord.Embed(title=f"❓ HELP - {CFG('shop_name')}", description="BELANJA:\n!pricelist !pay !stock !promo !order !ticket !status\n\nMUSIK:\n!play !skip !stop !queue !join\n\nLAINNYA:\n!daily !profile !info !ping !help\n\nADMIN:\n!panel !open !close !setjam !addstock !addpromo !warn !blacklist !clear !topsultan !addsultan", color=PINK)
+def make_help_embed(): return discord.Embed(title=f"❓ HELP - {CFG('shop_name')}", description="BELANJA:\n!pricelist !pay !stock !promo !order !ticket !status\n\nMUSIK SPOTIFY:\n!play !skip !stop !queue !join\n\nLAINNYA:\n!daily !profile !info !ping !help\n\nADMIN:\n!panel !open !close !setjam !addstock !addpromo !warn !blacklist !clear !topsultan !addsultan", color=PINK)
 def make_info_embed(guild): return discord.Embed(title=f"ℹ️ INFO SERVER - {guild.name}", description=f"Member: {guild.member_count}\nDibuat: {guild.created_at.strftime('%d/%m/%Y')}\nOwner: {guild.owner}\nToko: {CFG('shop_name')}\nTotal Tiket: {cnt(TICKET_FILE)}\nTotal Vouch: {cnt(VOUCH_FILE)}", color=BLUE)
 def make_profile_embed(user):
     d = get_level_data(user.id)
@@ -542,7 +569,7 @@ class PricelistSelect(discord.ui.Select):
             if CFG("banner"): e.set_image(url=CFG("banner"))
             await i.response.send_message(embed=e, ephemeral=True)
         except Exception as e: log_error("PL_SELECT", e)
-            def make_pricelist_layout():
+def make_pricelist_layout():
     try:
         text = f"DAFTAR HARGA ROBUX - {CFG('shop_name')}\nSilakan pilih kategori produk pada menu dropdown di bawah:\nHarga sewaktu-waktu dapat berubah mengikuti rate pasar."
         layout = discord.ui.LayoutView()
@@ -1060,6 +1087,69 @@ async def endgiveaway_prefix(ctx, gid: int = 0):
         if not g["joined"]: return await ctx.send("Belum ada yang join!")
         win = random.choice(g["joined"]); await ctx.send(f"🎉 Giveaway {g['prize']} selesai! Pemenang: <@{win}>! Hubungi admin buat klaim!"); del d[str(gid)]; jsave(GIVE_FILE, d)
     except Exception as e: log_error("ENDGIVE", e)
+@bot.command(name="play")
+async def play_prefix(ctx, *, query=None):
+    global music_vc
+    try:
+        if not query: return await ctx.send("Mau muter apa? Contoh: `!play https://open.spotify.com/track/xxx` / `!play dj snake`")
+        if not music_vc or not music_vc.is_connected():
+            if not ctx.author.voice: return await ctx.send("Join voice dulu bro!")
+            music_vc = await ctx.author.voice.channel.connect(self_deaf=False, self_mute=False)
+        title_search = query
+        if "spotify.com" in query and sp:
+            try:
+                if "/track/" in query:
+                    tid = query.split("/track/")[1].split("?")[0].split("/")[0]
+                    t = sp.track(tid); title_search = f"{t['name']} {t['artists'][0]['name']}"
+                    await ctx.send(f"✅ Spotify ketemu: **{t['name']}** - {t['artists'][0]['name']}")
+                elif "/playlist/" in query:
+                    pid = query.split("/playlist/")[1].split("?")[0].split("/")[0]
+                    res = sp.playlist_tracks(pid, limit=30); c = 0
+                    for item in res['items']:
+                        tt = item['track']
+                        if tt: music_queue.append((f"{tt['name']} {tt['artists'][0]['name']}", f"{tt['name']} - {tt['artists'][0]['name']}")); c += 1
+                    await ctx.send(f"✅ Playlist ditambahin! {c} lagu!")
+                    if not music_vc.is_playing(): await music_play_next(ctx)
+                    return
+            except Exception as e:
+                print(e); return await ctx.send("❌ Link Spotify gak ketemu / Spotify API belum disetting!")
+        elif "youtube.com" in query or "youtu.be" in query:
+            return await ctx.send("❌ YouTube dimatiin! Pake Spotify aja!")
+        music_queue.append((title_search, title_search))
+        await ctx.send(f"✅ Ditambahin: **{title_search}**")
+        if not music_vc.is_playing(): await music_play_next(ctx)
+    except Exception as e: log_error("PLAY", e)
+@bot.command(name="skip")
+async def skip_prefix(ctx):
+    try:
+        if music_vc and music_vc.is_playing(): music_vc.stop(); await ctx.send("⏭️ Di-skip!")
+        else: await ctx.send("Gak ada lagu!")
+    except Exception as e: log_error("SKIP", e)
+@bot.command(name="stop")
+async def stop_prefix(ctx):
+    try:
+        music_queue.clear()
+        if music_vc and music_vc.is_playing(): music_vc.stop()
+        await ctx.send("⏹️ Musik berhenti, bot tetep nongkrong!")
+    except Exception as e: log_error("STOP", e)
+@bot.command(name="queue")
+async def queue_prefix(ctx):
+    try:
+        if not music_queue and not music_current: return await ctx.send("Antrian kosong!")
+        txt = f"🎶 **Now Playing:** {music_current}\n\n"
+        for i, (u, t) in enumerate(music_queue[:10], 1): txt += f"{i}. {t}\n"
+        await ctx.send(txt)
+    except Exception as e: log_error("QUEUE", e)
+@bot.command(name="join")
+async def join_prefix(ctx):
+    global music_vc
+    try:
+        if ctx.author.voice:
+            if music_vc and music_vc.is_connected(): await music_vc.move_to(ctx.author.voice.channel)
+            else: music_vc = await ctx.author.voice.channel.connect(self_deaf=False, self_mute=False)
+            await ctx.send(f"✅ Join ke {ctx.author.voice.channel.name}!")
+        else: await ctx.send("Join voice dulu!")
+    except Exception as e: log_error("JOIN", e)
 @bot.tree.command(name="ticket", description="Buka panel tiket MIPI STORE")
 async def ticket_slash(interaction: discord.Interaction):
     try:
@@ -1085,14 +1175,17 @@ async def status_slash(interaction: discord.Interaction):
     await interaction.response.send_message("Mengirim ke 2 channel...", ephemeral=True); await send_status_to_both()
 @bot.event
 async def on_ready():
+    global music_vc
     try:
-        try:
-            await bot.load_extension("music")
-            print("✅ Music + AFK loaded!")
-        except Exception as e:
-            print(f"Music gagal load: {e}")
         bot.add_view(TicketView()); bot.add_view(TicketControlView()); bot.add_view(MegaPanelView()); bot.add_view(MegaPanelView2()); bot.add_view(WelcomeView()); bot.add_view(PricelistFallbackView()); bot.add_view(PayView())
         await bot.tree.sync(); print(f"Bot online sebagai {bot.user}")
+        await asyncio.sleep(2)
+        if VOICE_CHANNEL_ID != 0:
+            try:
+                ch = bot.get_channel(VOICE_CHANNEL_ID)
+                if ch is None: ch = await bot.fetch_channel(VOICE_CHANNEL_ID)
+                if ch: music_vc = await ch.connect(self_deaf=False, self_mute=False); print(f"✅ AFK nongkrong di #{ch.name}")
+            except Exception as e: print(f"AFK gagal: {e}")
     except Exception as e: log_error("ON_READY", e)
 if __name__ == "__main__":
     try:
