@@ -3,11 +3,13 @@ from discord.ext import commands
 import asyncio, json, os, traceback, random
 from datetime import datetime, timedelta
 TOKEN = os.getenv("DISCORD_TOKEN")
+VOICE_CHANNEL_ID = int(os.getenv("VOICE_CHANNEL_ID", "0"))
 intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
 intents.guilds = True
 intents.dm_messages = True
+intents.voice_states = True
 bot = commands.Bot(command_prefix="!", intents=intents, help_command=None)
 ADMIN_IDS = [123456789012345678]
 LOG_CHANNEL_ID = 1577221997166067754
@@ -283,7 +285,7 @@ def make_stock_embed():
 def make_promo_embed():
     promos = load_promo(); txt = "\n".join([f"🎉 {p['code']} - Diskon {p['disc']} persen - {p['desc']}" for p in promos])
     return discord.Embed(title=f"🎉 PROMO - {CFG('shop_name')}", description=txt, color=GOLD)
-def make_help_embed(): return discord.Embed(title=f"❓ HELP - {CFG('shop_name')}", description="BELANJA:\n!pricelist !pay !stock !promo !order !ticket !status\n\nLAINNYA:\n!daily !profile !info !ping !help\n\nADMIN:\n!panel !open !close !setjam !addstock !addpromo !warn !blacklist !clear !topsultan !addsultan", color=PINK)
+def make_help_embed(): return discord.Embed(title=f"❓ HELP - {CFG('shop_name')}", description="BELANJA:\n!pricelist !pay !stock !promo !order !ticket !status\n\nMUSIK:\n!play !skip !stop !queue !join\n\nLAINNYA:\n!daily !profile !info !ping !help\n\nADMIN:\n!panel !open !close !setjam !addstock !addpromo !warn !blacklist !clear !topsultan !addsultan", color=PINK)
 def make_info_embed(guild): return discord.Embed(title=f"ℹ️ INFO SERVER - {guild.name}", description=f"Member: {guild.member_count}\nDibuat: {guild.created_at.strftime('%d/%m/%Y')}\nOwner: {guild.owner}\nToko: {CFG('shop_name')}\nTotal Tiket: {cnt(TICKET_FILE)}\nTotal Vouch: {cnt(VOUCH_FILE)}", color=BLUE)
 def make_profile_embed(user):
     d = get_level_data(user.id)
@@ -540,7 +542,7 @@ class PricelistSelect(discord.ui.Select):
             if CFG("banner"): e.set_image(url=CFG("banner"))
             await i.response.send_message(embed=e, ephemeral=True)
         except Exception as e: log_error("PL_SELECT", e)
-def make_pricelist_layout():
+            def make_pricelist_layout():
     try:
         text = f"DAFTAR HARGA ROBUX - {CFG('shop_name')}\nSilakan pilih kategori produk pada menu dropdown di bawah:\nHarga sewaktu-waktu dapat berubah mengikuti rate pasar."
         layout = discord.ui.LayoutView()
@@ -1084,6 +1086,11 @@ async def status_slash(interaction: discord.Interaction):
 @bot.event
 async def on_ready():
     try:
+        try:
+            await bot.load_extension("music")
+            print("✅ Music + AFK loaded!")
+        except Exception as e:
+            print(f"Music gagal load: {e}")
         bot.add_view(TicketView()); bot.add_view(TicketControlView()); bot.add_view(MegaPanelView()); bot.add_view(MegaPanelView2()); bot.add_view(WelcomeView()); bot.add_view(PricelistFallbackView()); bot.add_view(PayView())
         await bot.tree.sync(); print(f"Bot online sebagai {bot.user}")
     except Exception as e: log_error("ON_READY", e)
